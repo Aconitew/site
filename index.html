@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACONITE — инженер-программист / open source</title>
+<meta name="description" content="ACONITE (Aconitew) — утилиты на Rust и Python. Открытый код, без телеметрии, без рекламы. Индекс проектов обновляется напрямую из GitHub API.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/syne@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a0a0a'/><text x='16' y='23' font-family='monospace' font-size='19' fill='%23e5e5e5' text-anchor='middle'>a.</text></svg>">
+
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    var theme = null, lang = null, snow = null;
+    try {
+      theme = localStorage.getItem('aconite-theme');
+      lang = localStorage.getItem('aconite-lang');
+      snow = localStorage.getItem('aconite-snow');
+    } catch (e) {}
+    var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    d.setAttribute('data-theme', theme || (sysLight ? 'light' : 'dark'));
+    if (lang !== 'ru' && lang !== 'en') { lang = 'ru'; }
+    d.setAttribute('data-lang', lang);
+    d.setAttribute('lang', lang);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (snow === '0' || (snow === null && still)) { d.classList.add('no-snow'); }
+  })();
+</script>
+
+<style>
+:root {
+  --bg:        #0a0a0a;
+  --surface:   #0f0f0f;
+  --ink:       #e5e5e5;
+  --dim:       #8d8d8d;
+  --faint:     #5c5c5c;
+  --rule:      #242424;
+  --rule-2:    #333333;
+  --inv-bg:    #e5e5e5;
+  --inv-ink:   #0a0a0a;
+  --scrim:     rgba(5, 5, 5, .86);
+  --t1: #e5e5e5; --t2: #b0b0b0; --t3: #808080; --t4: #5c5c5c; --t5: #3d3d3d;
+  --snow:      #e5e5e5;
+  --snow-far:  #1b1b1b;
+  --snow-mid:  #3a3a3a;
+  --snow-near: #e8e8e8;
+  --snow-ink:  #0a0a0a;
+
+  --font-display: 'Syne Variable', 'Unbounded Variable', 'Arial Black', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --pad: clamp(1.1rem, 4vw, 4.5rem);
+  --hdr-h: 58px;
+  --tap: 34px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --gap: clamp(1.5rem, 4vw, 4rem);
+}
+[data-theme="light"] {
+  --bg:        #f4f4f0;
+  --surface:   #ecece4;
+  --ink:       #111111;
+  --dim:       #56564e;
+  --faint:     #8b8b81;
+  --rule:      #dad9d1;
+  --rule-2:    #b6b5ab;
+  --inv-bg:    #111111;
+  --inv-ink:   #f4f4f0;
+  --scrim:     rgba(244, 244, 240, .88);
+  --t1: #111111; --t2: #3b3b35; --t3: #6b6b62; --t4: #9a9a90; --t5: #c2c1b7;
+  --snow:      #9c9b92;
+  --snow-far:  #dcdbd1;
+  --snow-mid:  #eeede5;
+  --snow-near: #ffffff;
+  --snow-ink:  #3a3a35;
+}
+@media (max-width: 760px) { :root { --hdr-h: 92px; --tap: 38px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--rule-2) var(--bg);
+  scrollbar-width: thin;
+  transition: background-color .3s, color .3s;
+}
+body {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(.82rem, .5vw + .72rem, .95rem);
+  line-height: 1.65;
+  font-weight: 400;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color .3s, color .3s;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0; letter-spacing: -.045em; line-height: .88; text-transform: uppercase; }
+p { margin: 0; }
+ul, ol, dl, dd { margin: 0; padding: 0; }
+li { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; background: none; border: none; border-radius: 0; }
+button { cursor: pointer; touch-action: manipulation; }
+img, svg { display: block; }
+::selection { background: var(--inv-bg); color: var(--inv-ink); }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); border-left: 1px solid var(--rule); }
+::-webkit-scrollbar-thumb { background: var(--rule-2); border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: square; flex: none; }
+.i-fill { fill: currentColor; stroke: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: fixed; top: 0; left: 0; z-index: 300; padding: .7rem 1rem; background: var(--inv-bg); color: var(--inv-ink); transform: translateY(-110%); transition: transform .25s var(--ease); }
+.skip:focus { transform: translateY(0); }
+
+.sec { padding-inline: var(--pad); padding-block: clamp(3.4rem, 11vw, 11rem); position: relative; z-index: 1; scroll-margin-top: calc(var(--hdr-h) + 1.2rem); }
+.tag { font-size: .66rem; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); display: inline-block; }
+.rule { height: 1px; background: var(--rule-2); transform-origin: left; }
+.js .rule { transform: scaleX(0); transition: transform .9s var(--ease); }
+.js .rule.in { transform: scaleX(1); }
+.js .rv { clip-path: inset(0 100% 0 0); transition: clip-path .95s var(--ease); transition-delay: var(--d, 0s); }
+.js .rv.in { clip-path: inset(0 0 0 0); }
+
+.guides { position: fixed; inset: 0 var(--pad); z-index: 0; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; }
+.guides span { border-left: 1px solid var(--rule); opacity: .75; }
+.guides span:last-child { border-right: 1px solid var(--rule); }
+@media (max-width: 1024px) { .guides { display: none; } }
+
+.snow-canvas { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 1; transition: opacity .5s var(--ease); }
+html.no-snow .snow-canvas { opacity: 0; }
+
+.snowfield { position: relative; z-index: 1; margin-top: -1.4rem; height: clamp(130px, 16vw, 210px); pointer-events: none; }
+html.no-snow .snowfield { display: none; }
+.drift { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; transform-origin: bottom; transform: scaleY(var(--depth, .8)); transition: transform 1.2s linear; }
+.d-far { fill: var(--snow-far); transition: fill .3s; }
+.d-mid { fill: var(--snow-mid); transition: fill .3s; }
+.d-near { fill: var(--snow-near); transition: fill .3s; }
+.d-spark circle { fill: var(--snow-near); opacity: .4; animation: twinkle 3.6s ease-in-out infinite; }
+.d-spark circle:nth-child(2n) { animation-delay: .8s; }
+.d-spark circle:nth-child(3n) { animation-delay: 1.9s; }
+@keyframes twinkle { 0%, 100% { opacity: .16; } 50% { opacity: .72; } }
+.snow-read { position: absolute; left: var(--pad); bottom: .6rem; z-index: 2; font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--snow-ink); font-variant-numeric: tabular-nums; }
+
+.sweep { position: relative; display: inline-block; }
+.sweep::after { content: ""; position: absolute; left: 0; bottom: -.08em; width: 100%; height: var(--sw, 1px); background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
+.sweep:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.shift { transition: transform .35s var(--ease); }
+
+.caret { display: inline-block; width: .5em; height: .9em; background: var(--ink); vertical-align: -.06em; margin-left: .18em; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+.hdr {
+  position: fixed; inset: 0 0 auto 0; z-index: 60; min-height: var(--hdr-h);
+  display: flex; align-items: center; gap: 1rem;
+  padding-inline: var(--pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color .3s, border-color .3s, color .3s;
+}
+@supports (backdrop-filter: blur(6px)) {
+  .hdr { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(9px); }
+}
+.logo { display: flex; align-items: baseline; gap: .55rem; margin-right: auto; }
+.logo-mark { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -.06em; }
+.logo-word { font-size: .66rem; letter-spacing: .3em; color: var(--dim); transition: color .3s; }
+@media (max-width: 560px) { .logo-word { display: none; } }
+
+.nav { display: flex; gap: clamp(.9rem, 2.4vw, 2.2rem); }
+.nav a { display: inline-flex; align-items: baseline; gap: .45rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; position: relative; padding-block: .35rem; }
+.nav-i { font-size: .58rem; color: var(--faint); }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+.nav a:focus-visible::after, .nav a.active::after { transform: scaleX(1); transform-origin: left; }
+.nav a.active .nav-i { color: var(--ink); }
+
+.hdr-meta { display: flex; align-items: center; gap: .7rem; margin-left: clamp(.6rem, 2vw, 2rem); }
+.clock { font-size: .68rem; letter-spacing: .08em; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock-z { font-size: .58rem; letter-spacing: .16em; color: var(--faint); white-space: nowrap; }
+@media (max-width: 1024px) { .clock-z { display: none; } }
+@media (max-width: 400px) { .clock { font-size: .62rem; } .hdr-meta { gap: .4rem; } .lang { width: 62px; } }
+
+.lang { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 70px; height: var(--tap); border: 1px solid var(--rule-2); overflow: hidden; transition: border-color .3s; }
+.lang-knob { position: absolute; inset: 0 auto 0 0; width: 50%; background: var(--inv-bg); transition: transform .38s var(--ease), background-color .3s; }
+html[data-lang="en"] .lang-knob { transform: translateX(100%); }
+.lang span:not(.lang-knob) { position: relative; z-index: 1; font-size: .62rem; letter-spacing: .14em; text-align: center; color: var(--dim); transition: color .3s; }
+html[data-lang="ru"] .lang-ru, html[data-lang="en"] .lang-en { color: var(--inv-ink); }
+
+.icon-btn { width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 1px solid var(--rule-2); position: relative; transition: background-color .3s, color .3s, border-color .3s; }
+.icon-btn .i { width: 15px; height: 15px; position: absolute; transition: transform .4s var(--ease), opacity .3s var(--ease); }
+[data-theme="dark"] .i-moon { opacity: 0; transform: rotate(-70deg) scale(.5); }
+[data-theme="light"] .i-sun { opacity: 0; transform: rotate(70deg) scale(.5); }
+#snow-btn[aria-pressed="true"] { background: var(--inv-bg); color: var(--inv-ink); border-color: var(--inv-bg); }
+#snow-btn[aria-pressed="true"] .i { animation: flake-spin 9s linear infinite; }
+@keyframes flake-spin { to { transform: rotate(360deg); } }
+.progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+
+@media (max-width: 760px) {
+  .hdr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo meta" "nav nav"; align-items: center; gap: .35rem 1rem; padding-block: .5rem; }
+  .logo { grid-area: logo; margin-right: 0; }
+  .hdr-meta { grid-area: meta; margin-left: 0; gap: .5rem; }
+  .nav { grid-area: nav; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: .4rem; margin-top: .15rem; }
+  .nav a { font-size: .68rem; }
+}
+
+.rail { position: fixed; right: calc(var(--pad) * .35); top: 50%; transform: translateY(-50%); z-index: 40; display: grid; gap: .85rem; }
+.rail a { font-size: .58rem; letter-spacing: .12em; color: var(--faint); writing-mode: vertical-rl; transition: color .3s; }
+.rail a.active { color: var(--ink); }
+.rail a.active::before { content: "▸ "; }
+@media (max-width: 1280px) { .rail { display: none; } }
+
+.hero { padding-inline: var(--pad); padding-top: calc(var(--hdr-h) + clamp(2.2rem, 8vw, 7rem)); padding-bottom: clamp(2rem, 5vw, 4rem); position: relative; z-index: 1; scroll-margin-top: var(--hdr-h); }
+.hero-top { display: flex; justify-content: space-between; gap: .6rem 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .8rem; margin-bottom: clamp(1.6rem, 5vw, 3.4rem); flex-wrap: wrap; }
+.hero-h { font-size: clamp(3rem, 13.5vw, 13rem); line-height: .84; }
+html[data-lang="ru"] .hero-h { font-size: clamp(2rem, 9.4vw, 8.6rem); line-height: .92; letter-spacing: -.03em; }
+.hero-h .line { display: block; }
+.hero-h .line-mid { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.line-note { font-family: var(--font-mono); font-weight: 400; font-size: clamp(.6rem, 1vw, .8rem); letter-spacing: .2em; line-height: 1.7; text-align: right; color: var(--dim); text-transform: uppercase; padding-bottom: .9em; }
+@media (max-width: 700px) { .line-note { display: none; } }
+.hero-h em { font-style: normal; color: var(--ink); }
+@supports (-webkit-text-stroke: 1px black) {
+  .hero-h em { color: transparent; -webkit-text-stroke: clamp(1px, .18vw, 2px) var(--ink); }
+}
+.hero-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); margin-top: clamp(2.2rem, 6vw, 5rem); align-items: start; }
+.hero-aside { grid-column: 1 / 5; display: grid; gap: 1.2rem; }
+.hero-side { grid-column: 6 / 13; display: grid; gap: 1.8rem; }
+.lede { font-size: clamp(.86rem, 1.05vw, 1.02rem); line-height: 1.75; max-width: 56ch; color: var(--ink); }
+.lede b { font-weight: 700; }
+.spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1.6rem; border-top: 1px solid var(--rule); }
+.spec div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+.spec dt { font-size: .62rem; letter-spacing: .18em; color: var(--faint); text-transform: uppercase; }
+.spec dd { font-size: .7rem; letter-spacing: .06em; text-align: right; overflow-wrap: anywhere; }
+.scroll-cue { display: flex; align-items: center; gap: .7rem; font-size: .62rem; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
+.scroll-cue span.bar { width: 1px; height: 46px; background: var(--rule-2); position: relative; overflow: hidden; }
+.scroll-cue span.bar::after { content: ""; position: absolute; inset: 0; background: var(--ink); animation: drop 2.4s var(--ease) infinite; }
+@keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@media (max-width: 1080px) {
+  .hero-aside { grid-column: 1 / 4; }
+  .hero-side { grid-column: 4 / 13; }
+}
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .hero-aside, .hero-side { grid-column: 1 / -1; }
+  .hero-aside { order: 2; grid-auto-flow: column; justify-content: space-between; align-items: center; }
+}
+@media (max-width: 560px) { .spec { grid-template-columns: minmax(0, 1fr); } }
+
+.ticker { border-block: 1px solid var(--rule); overflow: hidden; padding-block: .55rem; position: relative; z-index: 1; background: var(--bg); transition: background-color .3s, border-color .3s; }
+.ticker-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
+.ticker-track span { font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); padding-inline: 1.1rem; white-space: nowrap; }
+.ticker-track span b { color: var(--ink); font-weight: 400; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.man { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); }
+.man-side { position: sticky; top: calc(var(--hdr-h) + 2.5rem); align-self: start; display: grid; gap: 1.3rem; justify-items: start; }
+.sec-title { font-size: clamp(2.4rem, 6.4vw, 6rem); }
+html[data-lang="ru"] .sec-title { font-size: clamp(1.85rem, 4.9vw, 4.4rem); letter-spacing: -.03em; line-height: .95; }
+.man-note { color: var(--dim); max-width: 30ch; font-size: .78rem; }
+.man-doc { min-width: 0; }
+.man-lead { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 3vw, 2.6rem); line-height: 1.06; letter-spacing: -.03em; max-width: 20ch; color: var(--ink); }
+html[data-lang="ru"] .man-lead { font-size: clamp(1.1rem, 2.2vw, 1.9rem); line-height: 1.14; max-width: 24ch; }
+.man-body { color: var(--dim); max-width: 56ch; margin-top: 1.3rem; }
+.man-rule { height: 1px; background: var(--rule-2); margin-block: clamp(1.6rem, 3vw, 2.4rem); transform-origin: left; animation: draw-x .9s var(--ease) both; }
+.man-close { color: var(--ink); font-size: .82rem; line-height: 1.6; max-width: 52ch; margin-top: clamp(1.6rem, 3vw, 2.4rem); padding-left: 1rem; border-left: 1px solid var(--rule-2); }
+.man-sign { display: grid; gap: .45rem; justify-items: start; margin-top: .4rem; }
+.sign { width: min(230px, 80%); height: auto; color: var(--ink); overflow: visible; }
+.sign path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: sign-draw 2.6s var(--ease) .35s forwards; }
+.sign-cap { font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.man-side .sec-title { animation: rv-in 1s var(--ease) both; }
+@keyframes rv-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sign-draw { to { stroke-dashoffset: 0; } }
+.prin { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 1rem; padding-block: clamp(1.3rem, 3vw, 2.2rem); border-top: 1px solid var(--rule); }
+.prin:last-child { border-bottom: 1px solid var(--rule); }
+.prin-n { font-size: .68rem; letter-spacing: .14em; color: var(--faint); padding-top: .5rem; transition: color .3s; }
+.prin h3 { font-size: clamp(1.25rem, 2.6vw, 2.1rem); letter-spacing: -.03em; transition: transform .35s var(--ease); }
+html[data-lang="ru"] .prin h3 { font-size: clamp(1.05rem, 2vw, 1.6rem); line-height: 1.05; }
+.prin p { color: var(--dim); margin-top: .7rem; max-width: 52ch; }
+@media (max-width: 900px) {
+  .man { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; }
+  .man-side { position: static; }
+  .prin { grid-template-columns: 2.6rem minmax(0, 1fr); gap: .7rem; }
+}
+
+.sec-head { display: grid; gap: 1.1rem; margin-bottom: clamp(2rem, 5vw, 4rem); }
+.sec-head .rule { margin-top: .4rem; }
+.sec-sub { color: var(--dim); max-width: 46ch; }
+.sel-list { overflow: hidden; }
+.sel-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.2rem, 4vw, 4rem); padding-block: clamp(1.8rem, 4.5vw, 3.4rem); border-top: 1px solid var(--rule); }
+.sel-row:last-child { border-bottom: 1px solid var(--rule); }
+.sel-row::after { content: attr(data-n); position: absolute; right: -.06em; top: 50%; transform: translateY(-50%); font-family: var(--font-display); font-weight: 800; font-size: clamp(7rem, 15vw, 13rem); line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--rule); pointer-events: none; z-index: 0; }
+.sel-main, .sel-body { position: relative; z-index: 1; }
+.sel-row:nth-child(even) .sel-main { padding-left: clamp(0rem, 5vw, 6rem); }
+.sel-title { font-size: clamp(1.55rem, 4.2vw, 3.4rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.sel-title a { display: inline-flex; align-items: baseline; gap: .5rem; transition: transform .35s var(--ease); }
+.sel-title .i { width: .42em; height: .42em; stroke-width: 1.8; }
+.sel-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.sel-meta li { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--rule); padding: .22rem .5rem; }
+.sel-body { display: grid; gap: 1rem; align-content: center; }
+.sel-body p { color: var(--dim); max-width: 48ch; }
+.sel-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.mini-link { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .4rem; }
+.mini-link .i { width: .8em; height: .8em; }
+@media (max-width: 900px) {
+  .sel-row { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .sel-row:nth-child(even) .sel-main { padding-left: 0; }
+  .sel-row::after { font-size: 7rem; top: .6rem; transform: none; opacity: .9; }
+}
+
+.term-line { font-size: clamp(.62rem, 1.4vw, .76rem); color: var(--dim); letter-spacing: .04em; word-break: break-word; margin-bottom: 1.1rem; }
+.term-line .prompt, .term-line .cmd { color: var(--ink); }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: .6rem; align-items: center; padding-block: .75rem; border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule); }
+.field { display: flex; align-items: center; gap: .55rem; border: 1px solid var(--rule); padding: .5rem .65rem; min-width: 0; transition: border-color .3s, background-color .3s; }
+.field:focus-within { border-color: var(--ink); }
+.field .i { width: 13px; height: 13px; color: var(--dim); }
+.field input { width: 100%; min-width: 0; font-size: .76rem; letter-spacing: .04em; appearance: none; }
+.field input::placeholder { color: var(--faint); }
+.field input::-webkit-search-cancel-button { display: none; }
+.kbd { font-size: .58rem; letter-spacing: .1em; border: 1px solid var(--rule-2); color: var(--faint); padding: .05rem .32rem; }
+.sel-wrap { position: relative; display: flex; align-items: center; border: 1px solid var(--rule); min-width: 0; transition: border-color .3s; }
+.sel-wrap select { appearance: none; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; padding: .55rem 2rem .55rem .65rem; cursor: pointer; min-width: 0; width: 100%; }
+.sel-wrap .i { position: absolute; right: .6rem; width: 11px; height: 11px; pointer-events: none; color: var(--dim); }
+.sel-wrap option { background: var(--bg); color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--rule-2); padding: .55rem .8rem; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; transition: background-color .25s, color .25s, border-color .25s; }
+.btn .i { width: 13px; height: 13px; }
+.btn.spin .i { animation: spin .7s var(--ease); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; padding-block: .75rem; }
+.chip { border: 1px solid var(--rule); padding: .3rem .6rem; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); transition: background-color .25s, color .25s, border-color .25s; }
+.chip[aria-pressed="true"] { background: var(--inv-bg); color: var(--inv-ink); border-color: var(--inv-bg); }
+.count { margin-left: auto; font-size: .62rem; letter-spacing: .14em; color: var(--faint); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .tools { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .tools .field { grid-column: 1 / -1; }
+  .chip { padding: .4rem .7rem; }
+}
+@media (max-width: 560px) {
+  .tools { grid-template-columns: 1fr 1fr; }
+  .tools .sel-wrap { grid-column: 1 / -1; }
+  .count { margin-left: 0; width: 100%; padding-top: .2rem; }
+}
+
+.idx-head, .row-head { display: grid; grid-template-columns: 3rem minmax(0, 1.25fr) minmax(0, 2fr) 7.5rem 3.6rem 6.2rem 2.2rem; gap: 1rem; align-items: baseline; }
+.idx-head { padding-block: .6rem; border-bottom: 1px solid var(--rule-2); }
+.idx-head > span { font-family: var(--font-mono); font-weight: 400; font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.idx-head .c-star, .idx-head .c-date { text-align: right; }
+.row { border-bottom: 1px solid var(--rule); transition: background-color .3s, border-color .3s; }
+.row.open { background: var(--surface); }
+.row-head { padding-block: .95rem; cursor: pointer; }
+.c-num { font-size: .64rem; color: var(--faint); font-variant-numeric: tabular-nums; transition: color .3s; }
+.row.open .c-num { color: var(--ink); }
+.c-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 1.7vw, 1.35rem); letter-spacing: -.03em; text-transform: none; min-width: 0; overflow-wrap: anywhere; }
+.c-name a { transition: transform .35s var(--ease); }
+.c-desc { color: var(--dim); font-size: .78rem; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+.c-desc.empty { color: var(--faint); }
+.c-lang { display: flex; align-items: center; gap: .45rem; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.dot { width: 7px; height: 7px; flex: none; background: var(--t3); }
+.dot.t1 { background: var(--t1); } .dot.t2 { background: var(--t2); } .dot.t3 { background: var(--t3); }
+.dot.t4 { background: var(--t4); } .dot.t5 { background: var(--t5); }
+.c-star { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; font-size: .72rem; font-variant-numeric: tabular-nums; color: var(--dim); }
+.c-star .i { width: 11px; height: 11px; color: var(--faint); }
+.c-date { text-align: right; font-size: .72rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.c-tog { align-self: center; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--rule); justify-self: end; transition: background-color .25s, color .25s, border-color .25s; }
+.c-tog .i { width: 12px; height: 12px; transition: transform .35s var(--ease); }
+.row.open .c-tog .i { transform: rotate(45deg); }
+.panel { max-height: 0; overflow: hidden; transition: max-height .5s var(--ease); }
+.panel-in { padding: .4rem 0 1.6rem 4rem; display: grid; gap: 1.3rem; }
+.panel p.full { color: var(--dim); max-width: 70ch; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .1rem 1.4rem; border-top: 1px solid var(--rule); }
+.meta div { padding: .45rem 0; border-bottom: 1px solid var(--rule); }
+.meta dt { font-size: .56rem; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.meta dd { font-size: .72rem; margin-top: .2rem; overflow-wrap: anywhere; }
+.panel-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .idx-head { display: none; }
+  .row-head { grid-template-columns: 2.6rem minmax(0, 1fr) 6.6rem 3.2rem 5.6rem 2.2rem; grid-template-areas: "num name lang star date tog" "num desc desc desc desc desc"; gap: .45rem .8rem; padding-block: 1.1rem; }
+  .c-num { grid-area: num; } .c-name { grid-area: name; } .c-desc { grid-area: desc; }
+  .c-lang { grid-area: lang; } .c-star { grid-area: star; } .c-date { grid-area: date; } .c-tog { grid-area: tog; }
+  .panel-in { padding-left: 3.4rem; }
+  .c-tog { width: 34px; height: 34px; }
+}
+@media (max-width: 699px) {
+  .idx-head { display: none; }
+  .row-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name name tog" "desc desc desc" "lang star date"; gap: .55rem .8rem; padding-block: 1.15rem; }
+  .c-num { display: none; }
+  .c-name { grid-area: name; font-size: 1.2rem; }
+  .c-desc { grid-area: desc; }
+  .c-lang { grid-area: lang; }
+  .c-star { grid-area: star; }
+  .c-date { grid-area: date; }
+  .c-tog { grid-area: tog; width: 34px; height: 34px; }
+  .panel-in { padding-left: 0; }
+  .panel-links .btn { flex: 1 1 auto; }
+}
+
+.status { font-size: .68rem; letter-spacing: .1em; color: var(--faint); padding-top: .9rem; text-transform: uppercase; word-break: break-word; }
+.status b { color: var(--dim); font-weight: 400; }
+.notice { border: 1px solid var(--rule-2); padding: clamp(1.1rem, 3vw, 1.8rem); display: grid; gap: .9rem; margin-block: 1.4rem; }
+.notice h3 { font-size: clamp(1rem, 2.2vw, 1.5rem); letter-spacing: -.02em; }
+html[data-lang="ru"] .notice h3 { font-size: clamp(.95rem, 1.8vw, 1.25rem); }
+.notice p { color: var(--dim); font-size: .78rem; max-width: 62ch; }
+.notice .row-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.skel { height: 1px; background: var(--rule-2); transform-origin: left; animation: sweep 1.4s var(--ease) infinite; }
+.skel-row { padding-block: 1.35rem; border-bottom: 1px solid var(--rule); display: grid; gap: .8rem; }
+.skel-row .skel:nth-child(2) { width: 45%; animation-delay: .18s; }
+@keyframes sweep { 0% { transform: scaleX(.05); } 50% { transform: scaleX(1); } 100% { transform: scaleX(.05); } }
+
+.contact { display: grid; gap: clamp(1.6rem, 4vw, 3rem); }
+.tg { font-family: var(--font-display); font-weight: 800; text-transform: lowercase; letter-spacing: -.05em; font-size: clamp(2.2rem, 11vw, 8.5rem); line-height: .9; --sw: 3px; width: fit-content; max-width: 100%; overflow-wrap: anywhere; transition: transform .4s var(--ease); }
+.contact-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.contact-grid p { grid-column: 1 / 6; color: var(--dim); max-width: 44ch; }
+.contact-links { grid-column: 7 / 13; display: grid; gap: .1rem; border-top: 1px solid var(--rule); }
+.contact-links li { border-bottom: 1px solid var(--rule); }
+.contact-links a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; transition: transform .35s var(--ease), color .3s; }
+.contact-links .i { width: 12px; height: 12px; color: var(--dim); }
+@media (max-width: 900px) { .contact-grid p, .contact-links { grid-column: 1 / -1; } }
+
+.wordmark { overflow: hidden; padding-inline: var(--pad); position: relative; z-index: 1; }
+.wordmark span { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 16vw, 18rem); line-height: .78; letter-spacing: -.05em; text-align: center; color: var(--rule); white-space: nowrap; transition: color .5s var(--ease), -webkit-text-stroke-color .5s var(--ease); }
+@supports (-webkit-text-stroke: 1px black) { .wordmark span { color: transparent; -webkit-text-stroke: 1px var(--rule-2); } }
+
+.ftr { padding-inline: var(--pad); padding-block: 2rem 2.4rem; border-top: 1px solid var(--rule); position: relative; z-index: 1; display: grid; gap: 1.6rem; }
+.ftr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.ftr-phrase { font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.7rem); letter-spacing: -.03em; text-transform: none; max-width: 30ch; }
+html[data-lang="ru"] .ftr-phrase { font-size: clamp(.95rem, 1.8vw, 1.3rem); line-height: 1.15; }
+.link-btn { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--rule-2); padding-bottom: .15rem; transition: color .3s, border-color .3s; }
+.ftr-bottom { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; justify-content: space-between; align-items: center; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.ftr-bottom a { display: inline-flex; align-items: center; gap: .4rem; color: var(--dim); transition: color .3s; }
+.ftr-bottom .i { width: 10px; height: 10px; }
+@media (max-width: 560px) { .ftr-bottom { gap: .5rem; } .ftr-bottom > * { flex: 1 1 100%; } }
+
+.toast { position: fixed; left: var(--pad); bottom: 1.4rem; z-index: 200; background: var(--inv-bg); color: var(--inv-ink); padding: .6rem .9rem; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; clip-path: inset(0 100% 0 0); transition: clip-path .4s var(--ease); pointer-events: none; max-width: calc(100vw - 2 * var(--pad)); }
+.toast.show { clip-path: inset(0 0 0 0); }
+.modal { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 1rem; background: var(--scrim); }
+.modal[hidden] { display: none; }
+.modal-box { width: min(560px, 100%); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border: 1px solid var(--rule-2); padding: clamp(1.2rem, 3vw, 2rem); display: grid; gap: 1.2rem; clip-path: inset(0 0 100% 0); transition: clip-path .45s var(--ease); }
+.modal.open .modal-box { clip-path: inset(0 0 0 0); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .8rem; }
+.modal-head h2 { font-size: 1.1rem; letter-spacing: -.02em; }
+html[data-lang="ru"] .modal-head h2 { font-size: .95rem; }
+.keys { display: grid; gap: .1rem; }
+.keys div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--rule); font-size: .72rem; color: var(--dim); }
+.keys kbd { font-family: var(--font-mono); font-size: .66rem; border: 1px solid var(--rule-2); padding: .1rem .45rem; color: var(--ink); flex: none; }
+.modal-note { font-size: .64rem; color: var(--faint); letter-spacing: .08em; }
+
+.cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 9999; transform: translate3d(-100px, -100px, 0); transition: width .25s var(--ease), height .25s var(--ease), opacity .25s; }
+.cursor.big { width: 42px; height: 42px; }
+.cursor.hide { opacity: 0; }
+html.cursor-on, html.cursor-on a, html.cursor-on button, html.cursor-on .row-head, html.cursor-on select, html.cursor-on .chip { cursor: none; }
+html.cursor-on input { cursor: text; }
+
+noscript .notice { margin: calc(var(--hdr-h) + 2rem) var(--pad) 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sweep:hover::after { transform: scaleX(1); transform-origin: left; }
+  .shift:hover { transform: translateX(5px); }
+  .logo:hover .logo-word { color: var(--ink); }
+  .nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .icon-btn:hover, .btn:hover { background: var(--inv-bg); color: var(--inv-ink); border-color: var(--inv-bg); }
+  .lang:hover { border-color: var(--ink); }
+  .rail a:hover { color: var(--ink); }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .prin:hover .prin-n { color: var(--ink); }
+  .prin:hover h3 { transform: translateX(5px); }
+  .sel-title a:hover { transform: translateX(5px); }
+  .row:hover { background: var(--surface); }
+  .row:hover .c-num { color: var(--ink); }
+  .row:hover .c-name a { transform: translateX(5px); }
+  .c-tog:hover { background: var(--inv-bg); color: var(--inv-ink); }
+  .chip:hover { color: var(--ink); border-color: var(--rule-2); }
+  .sel-wrap:hover { border-color: var(--rule-2); }
+  .contact-links a:hover { transform: translateX(5px); }
+  .tg:hover { transform: translateX(5px); }
+  .wordmark:hover span { -webkit-text-stroke-color: var(--dim); }
+  .link-btn:hover { color: var(--ink); border-color: var(--ink); }
+  .ftr-bottom a:hover { color: var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js .rv { clip-path: none; }
+  .js .rule { transform: none; }
+  .ticker-track { animation: none; }
+  .cursor { display: none; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#projects" data-i18n="skip">Перейти к индексу проектов</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M8 .8v2.2M8 13v2.2M.8 8h2.2M13 8h2.2M2.9 2.9l1.6 1.6M11.5 11.5l1.6 1.6M13.1 2.9l-1.6 1.6M4.5 11.5l-1.6 1.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.4 9.6A5.8 5.8 0 0 1 6.4 2.6a5.9 5.9 0 1 0 7 7z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 16 16"><path d="M8 1.2v13.6M2.1 4.6l11.8 6.8M13.9 4.6L2.1 11.4"/><path d="M8 4.1L6.3 2.5M8 4.1l1.7-1.6M8 11.9l-1.7 1.6M8 11.9l1.7 1.6M4.6 6.2L2.4 6.1M4.6 9.8l-2.2.1M11.4 6.2l2.2-.1M11.4 9.8l2.2.1"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 16 16"><path d="M4 12L12 4M5.4 4H12v6.6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 16 16"><path d="M8 2.5v11M3.6 9.2L8 13.6l4.4-4.4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="M10.3 10.3L14 14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13.4 8a5.4 5.4 0 1 1-1.7-3.9"/><path d="M13.6 1.9v3.2h-3.2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="8.2" height="8.2"/><path d="M10.8 5.2V2.6H2.6v8.2h2.6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.4l2 4.1 4.5.6-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></symbol>
+</svg>
+
+<div class="guides" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<canvas class="snow-canvas" id="snow" aria-hidden="true"></canvas>
+<div class="cursor hide" id="cursor" aria-hidden="true"></div>
+
+<header class="hdr">
+  <a class="logo" href="#top" data-i18n-aria="logo.aria" aria-label="ACONITE — в начало страницы">
+    <span class="logo-mark">a.</span>
+    <span class="logo-word">ACONITE</span>
+  </a>
+  <nav class="nav" data-i18n-aria="nav.aria" aria-label="Основная навигация">
+    <a href="#projects" data-nav="projects"><span class="nav-i">03</span><span data-i18n="nav.projects">Проекты</span></a>
+    <a href="#contact" data-nav="contact"><span class="nav-i">04</span><span data-i18n="nav.contact">Контакт</span></a>
+  </nav>
+  <div class="hdr-meta">
+    <span class="clock" id="clock">00:00:00</span><span class="clock-z" id="clock-zone">LOCAL</span>
+    <button class="lang" id="lang-btn" type="button" role="switch" aria-checked="false" data-i18n-aria="lang.aria" aria-label="Переключить язык на английский">
+      <span class="lang-knob" aria-hidden="true"></span>
+      <span class="lang-ru" aria-hidden="true">RU</span>
+      <span class="lang-en" aria-hidden="true">EN</span>
+    </button>
+    <button class="icon-btn" id="snow-btn" type="button" aria-pressed="true" data-i18n-aria="snow.aria.off" aria-label="Выключить снег">
+      <svg class="i" aria-hidden="true"><use href="#i-snow"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-btn" type="button" data-i18n-aria="theme.to.light" aria-label="Переключить тему" aria-pressed="false">
+      <svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<nav class="rail" data-i18n-aria="rail.aria" aria-label="Оглавление страницы">
+  <a href="#top" data-rail="top">00</a>
+  <a href="#manifest" data-rail="manifest">01</a>
+  <a href="#selected" data-rail="selected">02</a>
+  <a href="#projects" data-rail="projects">03</a>
+  <a href="#contact" data-rail="contact">04</a>
+</nav>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-top">
+      <span class="tag" data-i18n="hero.tag">00 — Манифест</span>
+      <span class="tag" data-i18n="hero.who">Aconitew / инженер-программист</span>
+    </div>
+
+    <h1 class="hero-h">
+      <span class="line rv" style="--d:0s" data-i18n="hero.l1">Строю</span>
+      <span class="line line-mid rv" style="--d:.09s"><span data-i18n="hero.l2">цифровой</span><span class="line-note" data-i18n-html="hero.note">Rust<br>Python<br>Открытый код</span></span>
+      <span class="line rv" style="--d:.18s"><em data-i18n="hero.l3">хаос.</em></span>
+    </h1>
+
+    <div class="hero-grid">
+      <div class="hero-aside">
+        <p class="tag" data-i18n="hero.aside">Утилиты, а не платформы</p>
+        <div class="scroll-cue"><span class="bar"></span><span data-i18n="hero.scroll">Вниз</span></div>
+      </div>
+      <div class="hero-side">
+        <p class="lede" data-i18n-html="hero.lede">Меня зовут <b>Aconite</b>. Я пишу небольшие инструменты для Windows: конвертеры медиа, фоновые утилиты, вещи, которые запускаются в два клика и не требуют аккаунта. Никакой телеметрии, никаких установщиков на 300 МБ, никакой подписки. Только код, который можно прочитать целиком за один вечер.</p>
+        <dl class="spec">
+          <div><dt data-i18n="spec.stack">Стек</dt><dd>Rust / Python</dd></div>
+          <div><dt data-i18n="spec.platform">Платформа</dt><dd>Windows / Linux</dd></div>
+          <div><dt data-i18n="spec.license">Лицензия</dt><dd>MIT / Unlicense</dd></div>
+          <div><dt data-i18n="spec.telemetry">Телеметрия</dt><dd data-i18n="spec.telemetry.v">0 байт</dd></div>
+          <div><dt data-i18n="spec.status">Статус</dt><dd data-i18n="spec.status.v">Открыт к идеям</dd></div>
+          <div><dt data-i18n="spec.zone">Часовой пояс</dt><dd id="zone-name">—</dd></div>
+        </dl>
+        <a class="mini-link sweep shift" href="#projects"><span data-i18n="hero.cta">Смотреть индекс проектов</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+
+  <section class="sec man" id="manifest">
+    <div class="man-side">
+      <span class="tag" data-i18n="man.tag">01 — Принципы</span>
+      <h2 class="sec-title" data-i18n-html="man.title">Мани<br>фест</h2>
+      <p class="man-note" data-i18n="man.note">Четыре правила, по которым собирается всё, что лежит в моих репозиториях.</p>
+      <div class="man-sign">
+        <svg class="sign" viewBox="0 0 260 80" aria-hidden="true" focusable="false">
+          <path d="M10 62 C18 26 30 10 39 14 C47 18 41 44 35 56 C31 64 37 68 45 60 C55 50 61 32 69 28 C75 25 75 36 71 46 C67 56 69 62 77 56 C87 48 93 34 101 30 C107 27 109 38 105 48 C101 58 105 64 113 56 C123 46 129 28 139 24 C147 21 147 36 143 46 C139 56 143 62 151 55 C161 47 169 30 179 26 C187 23 189 36 185 46 C181 56 185 64 195 56 C207 46 215 26 227 20"/>
+          <path d="M96 42 C130 34 172 30 238 36"/>
+        </svg>
+        <span class="sign-cap" data-i18n="man.sign">Подписано — Aconite, 2026</span>
+      </div>
+    </div>
+
+    <div class="man-doc">
+      <p class="man-lead" data-i18n="man.lead">Программа должна помещаться в голову одного человека.</p>
+      <p class="man-body" data-i18n="man.body">Она не звонит домой, не просит почту, не требует подписку и не обновляется сама. Она запускается, делает одну работу и закрывается, не оставив после себя ничего. Всё, что я выкладываю, можно прочитать, собрать и переписать под себя — без моего разрешения.</p>
+      <div class="man-rule" aria-hidden="true"></div>
+      <ol class="prin-list">
+        <li class="prin">
+          <span class="prin-n">01</span>
+          <div>
+            <h3 data-i18n="man.1.t">Без телеметрии</h3>
+            <p data-i18n="man.1.p">Ни аналитики, ни пуш-уведомлений, ни счётчиков. Эта страница не знает о тебе ничего: не ставит cookie и не хранит ничего, кроме выбранной темы и языка.</p>
+          </div>
+        </li>
+        <li class="prin">
+          <span class="prin-n">02</span>
+          <div>
+            <h3 data-i18n="man.2.t">Открыто по умолчанию</h3>
+            <p data-i18n="man.2.p">Весь код открыт под MIT или Unlicense. Форкай, ломай, переписывай под себя. Если что-то сломалось — issue важнее вежливости.</p>
+          </div>
+        </li>
+        <li class="prin">
+          <span class="prin-n">03</span>
+          <div>
+            <h3 data-i18n="man.3.t">Маленькие инструменты</h3>
+            <p data-i18n="man.3.p">Одна утилита — одна задача. Бинарник, а не экосистема. Если фичу нельзя объяснить одной строкой в README, скорее всего, она лишняя.</p>
+          </div>
+        </li>
+        <li class="prin">
+          <span class="prin-n">04</span>
+          <div>
+            <h3 data-i18n="man.4.t">Без установки</h3>
+            <p data-i18n="man.4.p">Скачал, распаковал, запустил. Утилита живёт в своей папке: без установщика, служб и автозапуска. Удалил папку — от программы ничего не осталось.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="man-close" data-i18n="man.close">Ни строчки кода, которую нельзя прочитать. Ни одного байта, который уходит без спроса.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="selected">
+    <div class="sec-head">
+      <span class="tag" data-i18n="sel.tag">02 — Избранное</span>
+      <h2 class="sec-title rv" data-i18n="sel.title">Что я выпускаю</h2>
+      <div class="rule"></div>
+      <p class="sec-sub" data-i18n="sel.sub">Три утилиты, которыми я пользуюсь сам. Живой индекс всех репозиториев — ниже.</p>
+    </div>
+
+    <div class="sel-list">
+      <article class="sel-row" data-n="01">
+        <div class="sel-main">
+          <h3 class="sel-title"><a class="sweep" href="https://github.com/Aconitew/Python-Converter" target="_blank" rel="noopener noreferrer">Python-Converter<svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></h3>
+          <ul class="sel-meta"><li>Python</li><li>CustomTkinter</li><li>Unlicense</li><li>Windows</li></ul>
+        </div>
+        <div class="sel-body">
+          <p data-i18n="sel.1.p">Универсальный медиакомбайн в одном окне: изображения, видео, аудио и документы. Конвертация пакетом, пресеты, загрузка онлайн-видео. Без облака — всё считается локально.</p>
+          <div class="sel-links">
+            <a class="mini-link sweep" href="https://github.com/Aconitew/Python-Converter" target="_blank" rel="noopener noreferrer"><span data-i18n="sel.repo">Репозиторий</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+            <a class="mini-link sweep" href="https://github.com/Aconitew/Python-Converter/issues" target="_blank" rel="noopener noreferrer">Issues <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="sel-row" data-n="02">
+        <div class="sel-main">
+          <h3 class="sel-title"><a class="sweep" href="https://github.com/Aconitew/media-converter-rusted" target="_blank" rel="noopener noreferrer">media-converter-rusted<svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></h3>
+          <ul class="sel-meta"><li>Rust</li><li>MIT</li><li data-i18n="sel.2.m3">В разработке</li></ul>
+        </div>
+        <div class="sel-body">
+          <p data-i18n="sel.2.p">Переписываю конвертер на Rust. Тот же сценарий работы, но без интерпретатора в комплекте и без пауз на больших файлах. Сейчас — каркас пайплайна и тесты на форматах.</p>
+          <div class="sel-links">
+            <a class="mini-link sweep" href="https://github.com/Aconitew/media-converter-rusted" target="_blank" rel="noopener noreferrer"><span data-i18n="sel.repo">Репозиторий</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="sel-row" data-n="03">
+        <div class="sel-main">
+          <h3 class="sel-title"><a class="sweep" href="https://github.com/Aconitew/AntiAFK-Utility" target="_blank" rel="noopener noreferrer">AntiAFK-Utility<svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></h3>
+          <ul class="sel-meta"><li>Python</li><li data-i18n="sel.3.m2">Фоновая</li><li>Windows</li></ul>
+        </div>
+        <div class="sel-body">
+          <p data-i18n="sel.3.p">Фоновая утилита, которая имитирует активность пользователя: настраиваемые тайминги, клавиши и режимы. Живёт в трее, не пишет логов, не лезет в сеть.</p>
+          <div class="sel-links">
+            <a class="mini-link sweep" href="https://github.com/Aconitew/AntiAFK-Utility" target="_blank" rel="noopener noreferrer"><span data-i18n="sel.repo">Репозиторий</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="projects">
+    <div class="sec-head">
+      <span class="tag" data-i18n="idx.tag">03 — Живьём из GitHub API</span>
+      <h2 class="sec-title rv" data-i18n="idx.title">Индекс // Проекты</h2>
+      <div class="rule"></div>
+    </div>
+
+    <p class="term-line"><span class="prompt">aconitew@github</span>:~$ <span class="cmd" id="cmd">ls --repos --no-forks --sort=updated</span><span class="caret" aria-hidden="true"></span></p>
+
+    <div class="tools">
+      <label class="field">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="sr" data-i18n="idx.search">Поиск по репозиториям</span>
+        <input type="search" id="q" data-i18n-ph="idx.search.ph" placeholder="фильтр по имени, описанию, языку" autocomplete="off" spellcheck="false">
+        <span class="kbd" aria-hidden="true">/</span>
+      </label>
+      <div class="sel-wrap">
+        <label class="sr" for="sort" data-i18n="idx.sort">Сортировка</label>
+        <select id="sort">
+          <option value="updated" data-i18n="sort.updated">Обновлено</option>
+          <option value="created" data-i18n="sort.created">Создано</option>
+          <option value="stars" data-i18n="sort.stars">Звёзды</option>
+          <option value="name" data-i18n="sort.name">Имя</option>
+        </select>
+        <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+      </div>
+      <button class="btn" id="refresh" type="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="idx.sync">Обновить</span></button>
+      <button class="btn" id="reset" type="button"><span data-i18n="idx.reset">Сброс</span></button>
+    </div>
+
+    <div class="chips" id="chips" role="group" data-i18n-aria="idx.chips.aria" aria-label="Фильтр по языку"></div>
+
+    <div class="idx-head" aria-hidden="true">
+      <span class="c-num">#</span>
+      <span class="c-name" data-i18n="th.name">Имя</span>
+      <span class="c-desc" data-i18n="th.desc">Описание</span>
+      <span class="c-lang" data-i18n="th.lang">Язык</span>
+      <span class="c-star" data-i18n="th.stars">Звёзды</span>
+      <span class="c-date" data-i18n="th.updated">Обновлён</span>
+      <span></span>
+    </div>
+
+    <div id="feedback"></div>
+
+    <ol class="idx" id="idx" data-i18n-aria="idx.list.aria" aria-label="Список репозиториев"></ol>
+
+    <p class="status" id="status" role="status" aria-live="polite">init…</p>
+  </section>
+
+  <section class="sec contact" id="contact">
+    <span class="tag" data-i18n="ct.tag">04 — Контакт</span>
+    <h2 class="sec-title rv" data-i18n="ct.title">Напиши.</h2>
+    <a class="tg sweep" href="https://t.me/aconotes" target="_blank" rel="noopener noreferrer">@aconotes</a>
+    <div class="contact-grid">
+      <p data-i18n="ct.p">Это мой канал в Telegram. Ссылка на личку — в описании канала: баги, идеи, вопросы по сборке, предложения переписать что-то на Rust. Отвечаю в течение суток. Без форм, без CRM, без рассылки.</p>
+      <ul class="contact-links">
+        <li><a href="https://github.com/Aconitew" target="_blank" rel="noopener noreferrer">github.com/Aconitew <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+        <li><a href="https://github.com/Aconitew?tab=repositories" target="_blank" rel="noopener noreferrer"><span data-i18n="ct.repos">Все репозитории</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+        <li><a href="https://github.com/Aconitew/site" target="_blank" rel="noopener noreferrer"><span data-i18n="ct.source">Исходник этой страницы</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="wordmark" aria-hidden="true"><span>ACONITEW</span></div>
+
+<footer class="ftr">
+  <div class="ftr-top">
+    <p class="ftr-phrase" data-i18n="ft.phrase">Весь софт — open source. Смотри репозитории.</p>
+    <button class="link-btn" id="help-btn" type="button" data-i18n="ft.help">? Горячие клавиши</button>
+  </div>
+  <div class="ftr-bottom">
+    <span>© <span id="year">2026</span> Aconitew</span>
+    <span id="perf">Vanilla HTML · CSS · JS</span>
+    <a href="https://github.com/Aconitew/site" target="_blank" rel="noopener noreferrer"><span data-i18n="ft.source">Исходный код</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+  </div>
+</footer>
+
+<div class="snowfield" id="snowfield" aria-hidden="true">
+  <svg class="drift" viewBox="0 0 1440 200" preserveAspectRatio="none" focusable="false">
+    <path class="d-far" d="M0 96 C120 74 220 108 340 96 C470 83 560 60 700 78 C830 96 900 124 1030 112 C1160 100 1260 72 1440 92 L1440 200 L0 200 Z"/>
+    <path class="d-mid" d="M0 124 C140 106 250 136 380 126 C520 116 620 96 760 112 C900 128 980 146 1120 136 C1250 126 1340 108 1440 120 L1440 200 L0 200 Z"/>
+    <g class="d-spark">
+      <circle cx="150" cy="140" r="1.6"/><circle cx="330" cy="136" r="1.2"/><circle cx="520" cy="130" r="1.7"/>
+      <circle cx="700" cy="126" r="1.3"/><circle cx="880" cy="140" r="1.6"/><circle cx="1060" cy="146" r="1.2"/>
+      <circle cx="1240" cy="136" r="1.7"/><circle cx="1390" cy="130" r="1.3"/>
+    </g>
+    <path class="d-near" d="M0 146 C130 132 240 152 360 146 C500 140 610 128 760 140 C900 152 1000 158 1140 150 C1270 143 1350 134 1440 140 L1440 200 L0 200 Z"/>
+  </svg>
+  <span class="snow-read" id="snow-read"></span>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modal-title" data-i18n="md.title">~/горячие-клавиши</h2>
+      <button class="icon-btn" id="modal-close" type="button" data-i18n-aria="md.close" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="keys">
+      <div><span data-i18n="md.k1">Фокус на поиск по репозиториям</span><kbd>/</kbd></div>
+      <div><span data-i18n="md.k2">Переключить тёмную / светлую тему</span><kbd>T</kbd></div>
+      <div><span data-i18n="md.k3">Переключить язык RU / EN</span><kbd>L</kbd></div>
+      <div><span data-i18n="md.k8">Включить / выключить снег</span><kbd>S</kbd></div>
+      <div><span data-i18n="md.k4">Открыть профиль GitHub</span><kbd>G</kbd></div>
+      <div><span data-i18n="md.k5">Обновить индекс из GitHub API</span><kbd>R</kbd></div>
+      <div><span data-i18n="md.k6">Закрыть окно / сбросить поиск</span><kbd>Esc</kbd></div>
+      <div><span data-i18n="md.k7">Показать это окно</span><kbd>?</kbd></div>
+    </div>
+    <p class="modal-note" data-i18n="md.note">Ни одного внешнего скрипта. Только шрифты с CDN и запрос к api.github.com.</p>
+  </div>
+</div>
+
+<noscript>
+  <div class="notice">
+    <h3>JS disabled / JS отключён</h3>
+    <p>The project index is loaded from the GitHub API with plain JavaScript. Without it the list stays empty — open the profile directly.<br>Индекс проектов подгружается из GitHub API на чистом JavaScript. Без него список пуст — открой профиль напрямую.</p>
+    <div class="row-actions"><a class="btn" href="https://github.com/Aconitew?tab=repositories" target="_blank" rel="noopener noreferrer">github.com/Aconitew</a></div>
+  </div>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    GITHUB_USER: 'Aconitew',
+    TELEGRAM: 'aconotes',
+    PER_PAGE: 100,
+    DESC_LIMIT: 100,
+    CACHE_KEY: 'aconite-repos',
+    CACHE_TTL: 600000,
+    TIMEOUT: 9000
+  };
+
+  var MIRROR = [
+    { name: 'site', description: null, language: null, stargazers_count: 0, forks_count: 0, open_issues_count: 0, size: 0, license: null, topics: [], created_at: '2026-12-04T14:47:52Z', pushed_at: '2026-12-04T14:47:54Z', html_url: 'https://github.com/Aconitew/site', homepage: null },
+    { name: 'media-converter-rusted', description: null, language: null, stargazers_count: 0, forks_count: 0, open_issues_count: 0, size: 1, license: { spdx_id: 'MIT' }, topics: [], created_at: '2026-11-28T17:29:23Z', pushed_at: '2026-11-28T17:29:25Z', html_url: 'https://github.com/Aconitew/media-converter-rusted', homepage: null },
+    { name: 'Python-Converter', description: 'Компактный настольный универсальный медиаинструмент на базе Python (CustomTkinter) для конвертации файлов (изображений, видео, аудио, документов) и скачивания онлайн-видео.', language: 'Python', stargazers_count: 0, forks_count: 0, open_issues_count: 0, size: 15, license: { spdx_id: 'Unlicense' }, topics: [], created_at: '2026-09-05T14:46:32Z', pushed_at: '2026-12-20T17:39:30Z', html_url: 'https://github.com/Aconitew/Python-Converter', homepage: '' },
+    { name: 'AntiAFK-Utility', description: 'фоновая утилита на Python для имитации активности пользователя с гибкой настройкой таймингов и клавиш.', language: 'Python', stargazers_count: 0, forks_count: 0, open_issues_count: 0, size: 8767, license: null, topics: [], created_at: '2026-07-08T14:47:43Z', pushed_at: '2026-07-08T14:53:23Z', html_url: 'https://github.com/Aconitew/AntiAFK-Utility', homepage: null }
+  ];
+
+  var DESC_EN = {
+    'Python-Converter': 'A compact all-in-one desktop media tool built with Python (CustomTkinter) for converting files (images, video, audio, documents) and downloading online video.',
+    'AntiAFK-Utility': 'A background Python utility that imitates user activity with flexible timing and key settings.'
+  };
+
+  var I18N = {
+    ru: {
+      'doc.title': 'ACONITE — инженер-программист / open source',
+      'doc.desc': 'ACONITE (Aconitew) — утилиты на Rust и Python. Открытый код, без телеметрии, без рекламы. Индекс проектов обновляется напрямую из GitHub API.',
+      'skip': 'Перейти к индексу проектов',
+      'logo.aria': 'ACONITE — в начало страницы',
+      'nav.aria': 'Основная навигация',
+      'nav.projects': 'Проекты',
+      'nav.contact': 'Контакт',
+      'rail.aria': 'Оглавление страницы',
+      'lang.aria': 'Переключить язык на английский',
+      'theme.to.light': 'Включить светлую тему',
+      'theme.to.dark': 'Включить тёмную тему',
+      'snow.aria.off': 'Выключить снег',
+      'snow.aria.on': 'Включить снег',
+      'snow.toast.off': 'снег выключен',
+      'snow.toast.on': 'снег включён',
+      'snow.read': 'глубина: {d} см · снежинок: {n} · ветер: {w} м/с',
+      'clock.title': 'Ваш часовой пояс: ',
+      'hero.tag': '00 — Манифест',
+      'hero.who': 'Aconitew / инженер-программист',
+      'hero.l1': 'Строю',
+      'hero.l2': 'цифровой',
+      'hero.l3': 'хаос.',
+      'hero.note': 'Rust<br>Python<br>Открытый код',
+      'hero.aside': 'Утилиты, а не платформы',
+      'hero.scroll': 'Вниз',
+      'hero.lede': 'Меня зовут <b>Aconite</b>. Я пишу небольшие инструменты для Windows: конвертеры медиа, фоновые утилиты, вещи, которые запускаются в два клика и не требуют аккаунта. Никакой телеметрии, никаких установщиков на 300 МБ, никакой подписки. Только код, который можно прочитать целиком за один вечер.',
+      'hero.cta': 'Смотреть индекс проектов',
+      'spec.stack': 'Стек',
+      'spec.platform': 'Платформа',
+      'spec.license': 'Лицензия',
+      'spec.telemetry': 'Телеметрия',
+      'spec.telemetry.v': '0 байт',
+      'spec.status': 'Статус',
+      'spec.status.v': 'Открыт к идеям',
+      'spec.zone': 'Часовой пояс',
+      'man.tag': '01 — Принципы',
+      'man.title': 'Мани<br>фест',
+      'man.note': 'Четыре правила, по которым собирается всё, что лежит в моих репозиториях.',
+      'man.lead': 'Программа должна помещаться в голову одного человека.',
+      'man.body': 'Она не звонит домой, не просит почту, не требует подписку и не обновляется сама. Она запускается, делает одну работу и закрывается, не оставив после себя ничего. Всё, что я выкладываю, можно прочитать, собрать и переписать под себя — без моего разрешения.',
+      'man.close': 'Ни строчки кода, которую нельзя прочитать. Ни одного байта, который уходит без спроса.',
+      'man.sign': 'Подписано — Aconite, 2026',
+      'man.1.t': 'Без телеметрии',
+      'man.1.p': 'Ни аналитики, ни пуш-уведомлений, ни счётчиков. Эта страница не знает о тебе ничего: не ставит cookie и не хранит ничего, кроме выбранной темы и языка.',
+      'man.2.t': 'Открыто по умолчанию',
+      'man.2.p': 'Весь код открыт под MIT или Unlicense. Форкай, ломай, переписывай под себя. Если что-то сломалось — issue важнее вежливости.',
+      'man.3.t': 'Маленькие инструменты',
+      'man.3.p': 'Одна утилита — одна задача. Бинарник, а не экосистема. Если фичу нельзя объяснить одной строкой в README, скорее всего, она лишняя.',
+      'man.4.t': 'Без установки',
+      'man.4.p': 'Скачал, распаковал, запустил. Утилита живёт в своей папке: без установщика, служб и автозапуска. Удалил папку — от программы ничего не осталось.',
+      'sel.tag': '02 — Избранное',
+      'sel.title': 'Что я выпускаю',
+      'sel.sub': 'Три утилиты, которыми я пользуюсь сам. Живой индекс всех репозиториев — ниже.',
+      'sel.1.p': 'Универсальный медиакомбайн в одном окне: изображения, видео, аудио и документы. Конвертация пакетом, пресеты, загрузка онлайн-видео. Без облака — всё считается локально.',
+      'sel.2.p': 'Переписываю конвертер на Rust. Тот же сценарий работы, но без интерпретатора в комплекте и без пауз на больших файлах. Сейчас — каркас пайплайна и тесты на форматах.',
+      'sel.2.m3': 'В разработке',
+      'sel.3.p': 'Фоновая утилита, которая имитирует активность пользователя: настраиваемые тайминги, клавиши и режимы. Живёт в трее, не пишет логов, не лезет в сеть.',
+      'sel.3.m2': 'Фоновая',
+      'sel.repo': 'Репозиторий',
+      'idx.tag': '03 — Живьём из GitHub API',
+      'idx.title': 'Индекс // Проекты',
+      'idx.search': 'Поиск по репозиториям',
+      'idx.search.ph': 'фильтр по имени, описанию, языку',
+      'idx.sort': 'Сортировка',
+      'idx.sync': 'Обновить',
+      'idx.reset': 'Сброс',
+      'idx.chips.aria': 'Фильтр по языку',
+      'idx.list.aria': 'Список репозиториев',
+      'sort.updated': 'Обновлено',
+      'sort.created': 'Создано',
+      'sort.stars': 'Звёзды',
+      'sort.name': 'Имя',
+      'th.name': 'Имя',
+      'th.desc': 'Описание',
+      'th.lang': 'Язык',
+      'th.stars': 'Звёзды',
+      'th.updated': 'Обновлён',
+      'ct.tag': '04 — Контакт',
+      'ct.title': 'Напиши.',
+      'ct.p': 'Это мой канал в Telegram. Ссылка на личку — в описании канала: баги, идеи, вопросы по сборке, предложения переписать что-то на Rust. Отвечаю в течение суток. Без форм, без CRM, без рассылки.',
+      'ct.repos': 'Все репозитории',
+      'ct.source': 'Исходник этой страницы',
+      'ft.phrase': 'Весь софт — open source. Смотри репозитории.',
+      'ft.help': '? Горячие клавиши',
+      'ft.source': 'Исходный код',
+      'md.title': '~/горячие-клавиши',
+      'md.close': 'Закрыть',
+      'md.k1': 'Фокус на поиск по репозиториям',
+      'md.k2': 'Переключить тёмную / светлую тему',
+      'md.k3': 'Переключить язык RU / EN',
+      'md.k4': 'Открыть профиль GitHub',
+      'md.k5': 'Обновить индекс из GitHub API',
+      'md.k6': 'Закрыть окно / сбросить поиск',
+      'md.k7': 'Показать это окно',
+      'md.k8': 'Включить / выключить снег',
+      'md.note': 'Ни одного внешнего скрипта. Только шрифты с CDN и запрос к api.github.com.',
+      'st.fetching': 'запрашиваю',
+      'st.live': 'живой api',
+      'st.cache': 'кэш сессии',
+      'st.mirror': 'офлайн-слепок',
+      'st.loading': 'загрузка',
+      'st.repos': 'репо',
+      'st.forks': 'форки исключены',
+      'st.sync': 'синк',
+      'st.ms': 'мс',
+      'st.records': 'записей',
+      'perf.notrack': 'без трекеров',
+      'err.p': 'Живой запрос не прошёл ({e}). Показан локальный слепок репозиториев — он может отставать от GitHub. Это не ошибка страницы: лимит API, оффлайн или блокировка сети.',
+      'err.retry': 'Повторить',
+      'err.open': 'Открыть GitHub',
+      'empty.title': 'Ничего не найдено',
+      'empty.p': 'По запросу «{q}» ничего не нашлось. Сбрось фильтры и попробуй снова.',
+      'empty.reset': 'Сбросить фильтры',
+      'row.nodesc': '// описание не задано',
+      'row.full': 'Описание не заполнено — загляни в README репозитория.',
+      'meta.license': 'Лицензия',
+      'meta.language': 'Язык',
+      'meta.size': 'Размер',
+      'meta.created': 'Создан',
+      'meta.pushed': 'Последний push',
+      'meta.forks': 'Форки / issues',
+      'meta.topics': 'Темы',
+      'meta.state': 'Статус',
+      'val.na': 'н/д',
+      'val.archived': 'в архиве',
+      'val.active': 'активен',
+      'val.kb': 'КБ',
+      'btn.open': 'Открыть репо',
+      'btn.clone': 'Команда clone',
+      'btn.home': 'Сайт',
+      'aria.details': 'Подробности: ',
+      'chip.all': 'Все',
+      'chip.none': 'без языка',
+      'toast.theme': 'тема: ',
+      'toast.dark': 'тёмная',
+      'toast.light': 'светлая',
+      'toast.lang': 'язык: русский',
+      'toast.reset': 'фильтры сброшены',
+      'toast.clone': 'команда clone скопирована',
+      'toast.copyfail': 'не удалось скопировать',
+      'ago.today': 'сегодня',
+      'ago.yesterday': 'вчера',
+      'ago.days': '{n} дн. назад',
+      'ago.months': '{n} мес. назад',
+      'ago.years': '{n} г. назад'
+    },
+    en: {
+      'doc.title': 'ACONITE — software engineer / open source',
+      'doc.desc': 'ACONITE (Aconitew) — utilities in Rust and Python. Open code, no telemetry, no ads. The project index is pulled straight from the GitHub API.',
+      'skip': 'Skip to the project index',
+      'logo.aria': 'ACONITE — back to top',
+      'nav.aria': 'Main navigation',
+      'nav.projects': 'Projects',
+      'nav.contact': 'Contact',
+      'rail.aria': 'Page contents',
+      'lang.aria': 'Switch language to Russian',
+      'theme.to.light': 'Switch to light theme',
+      'theme.to.dark': 'Switch to dark theme',
+      'snow.aria.off': 'Turn snow off',
+      'snow.aria.on': 'Turn snow on',
+      'snow.toast.off': 'snow off',
+      'snow.toast.on': 'snow on',
+      'snow.read': 'depth: {d} cm · flakes: {n} · wind: {w} m/s',
+      'clock.title': 'Your time zone: ',
+      'hero.tag': '00 — Manifest',
+      'hero.who': 'Aconitew / software engineer',
+      'hero.l1': 'Building',
+      'hero.l2': 'digital',
+      'hero.l3': 'chaos.',
+      'hero.note': 'Rust<br>Python<br>Open source',
+      'hero.aside': 'Tools, not platforms',
+      'hero.scroll': 'Scroll',
+      'hero.lede': 'I am <b>Aconite</b>. I build small tools for Windows: media converters, background utilities, things that start in two clicks and never ask for an account. No telemetry, no 300 MB installers, no subscription. Just code you can read end to end in one evening.',
+      'hero.cta': 'Browse the project index',
+      'spec.stack': 'Stack',
+      'spec.platform': 'Platform',
+      'spec.license': 'License',
+      'spec.telemetry': 'Telemetry',
+      'spec.telemetry.v': '0 bytes',
+      'spec.status': 'Status',
+      'spec.status.v': 'Open for ideas',
+      'spec.zone': 'Time zone',
+      'man.tag': '01 — Principles',
+      'man.title': 'Mani<br>fest',
+      'man.note': 'Four rules behind everything that lands in my repositories.',
+      'man.lead': 'A program should fit inside one person’s head.',
+      'man.body': 'It does not phone home, ask for your email, demand a subscription or update itself. It starts, does one job and closes, leaving nothing behind. Everything I publish can be read, built and rewritten for yourself — without my permission.',
+      'man.close': 'Not a line of code you cannot read. Not a byte that leaves without asking.',
+      'man.sign': 'Signed — Aconite, 2026',
+      'man.1.t': 'No telemetry',
+      'man.1.p': 'No analytics, no push notifications, no counters. This page knows nothing about you: no cookies, and nothing stored except the theme and language you picked.',
+      'man.2.t': 'Open by default',
+      'man.2.p': 'All code is public under MIT or Unlicense. Fork it, break it, rewrite it for yourself. If something is broken, an issue matters more than politeness.',
+      'man.3.t': 'Small tools',
+      'man.3.p': 'One utility — one job. A binary, not an ecosystem. If a feature cannot be explained in a single README line, it probably should not exist.',
+      'man.4.t': 'No installer',
+      'man.4.p': 'Download, unpack, run. The utility lives in its own folder: no installer, no services, no autostart. Delete the folder and nothing is left behind.',
+      'sel.tag': '02 — Selected work',
+      'sel.title': 'Things I ship',
+      'sel.sub': 'Three utilities I use myself. The live index of every repository is below.',
+      'sel.1.p': 'A universal media workbench in one window: images, video, audio and documents. Batch conversion, presets, online video downloads. No cloud — everything runs locally.',
+      'sel.2.p': 'Rewriting the converter in Rust. Same workflow, but no interpreter shipped next to it and no stalls on large files. Right now: the pipeline skeleton and format tests.',
+      'sel.2.m3': 'Work in progress',
+      'sel.3.p': 'A background utility that imitates user activity: configurable timings, keys and modes. Lives in the tray, writes no logs, never touches the network.',
+      'sel.3.m2': 'Background',
+      'sel.repo': 'Repository',
+      'idx.tag': '03 — Live from the GitHub API',
+      'idx.title': 'Index // Projects',
+      'idx.search': 'Search repositories',
+      'idx.search.ph': 'filter by name, description, language',
+      'idx.sort': 'Sort order',
+      'idx.sync': 'Sync',
+      'idx.reset': 'Reset',
+      'idx.chips.aria': 'Filter by language',
+      'idx.list.aria': 'Repository list',
+      'sort.updated': 'Updated',
+      'sort.created': 'Created',
+      'sort.stars': 'Stars',
+      'sort.name': 'Name',
+      'th.name': 'Name',
+      'th.desc': 'Description',
+      'th.lang': 'Lang',
+      'th.stars': 'Stars',
+      'th.updated': 'Updated',
+      'ct.tag': '04 — Contact',
+      'ct.title': 'Say hi.',
+      'ct.p': 'This is my Telegram channel. The link to my DMs is in its description: bugs, ideas, build questions, proposals to rewrite something in Rust. I reply within a day. No forms, no CRM, no newsletter.',
+      'ct.repos': 'All repositories',
+      'ct.source': 'Source of this page',
+      'ft.phrase': 'All software is open source. Check the repos.',
+      'ft.help': '? Shortcuts',
+      'ft.source': 'View source',
+      'md.title': '~/shortcuts',
+      'md.close': 'Close',
+      'md.k1': 'Focus the repository search',
+      'md.k2': 'Toggle dark / light theme',
+      'md.k3': 'Switch language RU / EN',
+      'md.k4': 'Open the GitHub profile',
+      'md.k5': 'Reload the index from the GitHub API',
+      'md.k6': 'Close the dialog / clear the search',
+      'md.k7': 'Show this dialog',
+      'md.k8': 'Toggle the snow',
+      'md.note': 'Not a single external script. Only CDN fonts and one request to api.github.com.',
+      'st.fetching': 'fetching',
+      'st.live': 'live api',
+      'st.cache': 'session cache',
+      'st.mirror': 'offline mirror',
+      'st.loading': 'loading',
+      'st.repos': 'repos',
+      'st.forks': 'forks excluded',
+      'st.sync': 'sync',
+      'st.ms': 'ms',
+      'st.records': 'records',
+      'perf.notrack': 'no trackers',
+      'err.p': 'The live request failed ({e}). A local snapshot of the repositories is shown — it may lag behind GitHub. This is not a page error: API rate limit, offline mode or a blocked network.',
+      'err.retry': 'Retry',
+      'err.open': 'Open GitHub',
+      'empty.title': 'No matches',
+      'empty.p': 'Nothing matched “{q}”. Reset the filters and try again.',
+      'empty.reset': 'Reset filters',
+      'row.nodesc': '// no description set',
+      'row.full': 'No description filled in — check the repository README.',
+      'meta.license': 'License',
+      'meta.language': 'Language',
+      'meta.size': 'Size',
+      'meta.created': 'Created',
+      'meta.pushed': 'Last push',
+      'meta.forks': 'Forks / issues',
+      'meta.topics': 'Topics',
+      'meta.state': 'State',
+      'val.na': 'n/a',
+      'val.archived': 'archived',
+      'val.active': 'active',
+      'val.kb': 'KB',
+      'btn.open': 'Open repo',
+      'btn.clone': 'Clone cmd',
+      'btn.home': 'Homepage',
+      'aria.details': 'Details: ',
+      'chip.all': 'All',
+      'chip.none': 'no lang',
+      'toast.theme': 'theme: ',
+      'toast.dark': 'dark',
+      'toast.light': 'light',
+      'toast.lang': 'language: english',
+      'toast.reset': 'filters reset',
+      'toast.clone': 'clone command copied',
+      'toast.copyfail': 'copy failed',
+      'ago.today': 'today',
+      'ago.yesterday': 'yesterday',
+      'ago.days': '{n} days ago',
+      'ago.months': '{n} mo ago',
+      'ago.years': '{n} yr ago'
+    }
+  };
+
+  var TICKER = {
+    ru: ['Открытый код', 'Без трекеров', 'Без рекламы', 'Rust', 'Python', 'Windows', 'MIT / Unlicense', 'Ванильный JS', 'Без cookie', 'Маленькие утилиты', 'Без установки', 'Монохром'],
+    en: ['Open source', 'No trackers', 'No ads', 'Rust', 'Python', 'Windows', 'MIT / Unlicense', 'Vanilla JS', 'No cookies', 'Small tools', 'No installer', 'Monochrome']
+  };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function slug(str) { return String(str).replace(/[^a-zA-Z0-9_-]/g, '-'); }
+  function truncate(str, max) {
+    var chars = Array.from(String(str));
+    return chars.length > max ? chars.slice(0, max).join('').trim() + '…' : String(str);
+  }
+  function icon(id, extra) {
+    return '<svg class="i ' + (extra || '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+  function cyrillic(str) { return /[\u0400-\u04FF]/.test(String(str)); }
+
+  var lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+  function t(key, vars) {
+    var pack = I18N[lang] || I18N.ru;
+    var s = pack[key];
+    if (s === undefined) { s = I18N.ru[key]; }
+    if (s === undefined) { return key; }
+    if (vars) {
+      Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+    }
+    return s;
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var state = {
+    repos: [],
+    source: 'loading',
+    latency: 0,
+    stamp: null,
+    query: '',
+    lang: 'all',
+    sort: 'updated',
+    open: {},
+    error: ''
+  };
+  var perfStats = { ms: 0, kb: 0 };
+
+  var el = {
+    idx: $('#idx'), chips: $('#chips'), status: $('#status'), feedback: $('#feedback'),
+    q: $('#q'), sort: $('#sort'), refresh: $('#refresh'), reset: $('#reset'),
+    toast: $('#toast'), modal: $('#modal'), cursor: $('#cursor'), progress: $('#progress'),
+    clock: $('#clock'), clockZone: $('#clock-zone'), zoneName: $('#zone-name')
+  };
+  var themeBtn = $('#theme-btn');
+  var langBtn = $('#lang-btn');
+
+  function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function syncThemeAria() {
+    var light = currentTheme() === 'light';
+    themeBtn.setAttribute('aria-pressed', String(light));
+    themeBtn.setAttribute('aria-label', light ? t('theme.to.dark') : t('theme.to.light'));
+  }
+  function applyTheme(theme, persist) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = $('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute('content', theme === 'light' ? '#f4f4f0' : '#0a0a0a'); }
+    syncThemeAria();
+    updateSnowTone();
+    if (persist) { try { localStorage.setItem('aconite-theme', theme); } catch (e) {} }
+  }
+  function toggleTheme() {
+    var next = currentTheme() === 'light' ? 'dark' : 'light';
+    applyTheme(next, true);
+    toast(t('toast.theme') + t(next === 'light' ? 'toast.light' : 'toast.dark'));
+  }
+  themeBtn.addEventListener('click', toggleTheme);
+
+  var toastTimer = 0;
+  function toast(msg) {
+    el.toast.textContent = '> ' + msg;
+    el.toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { el.toast.classList.remove('show'); }, 2400);
+  }
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast(t('toast.copyfail')); }
+    document.body.removeChild(ta);
+  }
+  function copyText(text, label) {
+    function done() { toast(label); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else { legacyCopy(text, done); }
+  }
+
+  function normalize(raw) {
+    return {
+      name: raw.name,
+      description: raw.description || '',
+      language: raw.language || '',
+      stars: raw.stargazers_count || 0,
+      forks: raw.forks_count || 0,
+      issues: raw.open_issues_count || 0,
+      size: raw.size || 0,
+      license: raw.license && raw.license.spdx_id ? raw.license.spdx_id : '',
+      topics: raw.topics || [],
+      created: raw.created_at,
+      pushed: raw.pushed_at || raw.updated_at,
+      url: raw.html_url,
+      homepage: raw.homepage || '',
+      archived: !!raw.archived,
+      fork: !!raw.fork
+    };
+  }
+  function prepare(list) {
+    return list.map(normalize).filter(function (r) { return r.name && !r.fork; })
+      .sort(function (a, b) { return new Date(b.pushed) - new Date(a.pushed); });
+  }
+  function descFor(r) {
+    if (lang === 'en' && DESC_EN[r.name]) { return DESC_EN[r.name]; }
+    return r.description;
+  }
+  function readCache() {
+    try {
+      var raw = sessionStorage.getItem(CONFIG.CACHE_KEY);
+      if (!raw) { return null; }
+      var box = JSON.parse(raw);
+      if (!box || !box.t || (Date.now() - box.t) > CONFIG.CACHE_TTL || !box.data) { return null; }
+      return box;
+    } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { sessionStorage.setItem(CONFIG.CACHE_KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
+  }
+
+  function load(force) {
+    var cached = force ? null : readCache();
+    if (cached) {
+      state.repos = prepare(cached.data);
+      state.source = 'cache';
+      state.stamp = cached.t;
+      state.latency = 0;
+      state.error = '';
+      renderAll();
+      return;
+    }
+    state.source = 'loading';
+    renderSkeleton();
+    setStatus(t('st.fetching') + ' api.github.com/users/' + esc(CONFIG.GITHUB_USER) + '/repos …');
+
+    var url = 'https://api.github.com/users/' + encodeURIComponent(CONFIG.GITHUB_USER) +
+              '/repos?per_page=' + CONFIG.PER_PAGE + '&sort=updated';
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = window.setTimeout(function () { if (controller) { controller.abort(); } }, CONFIG.TIMEOUT);
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    fetch(url, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+      signal: controller ? controller.signal : undefined,
+      referrerPolicy: 'no-referrer'
+    }).then(function (res) {
+      if (!res.ok) { throw new Error('HTTP ' + res.status); }
+      return res.json();
+    }).then(function (data) {
+      if (!Array.isArray(data)) { throw new Error('BAD_PAYLOAD'); }
+      window.clearTimeout(timer);
+      var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+      state.latency = Math.round(t1 - t0);
+      state.repos = prepare(data);
+      state.source = 'live';
+      state.stamp = Date.now();
+      state.error = '';
+      writeCache(data);
+      renderAll();
+    }).catch(function (err) {
+      window.clearTimeout(timer);
+      state.repos = prepare(MIRROR);
+      state.source = 'mirror';
+      state.stamp = null;
+      state.error = (err && err.name === 'AbortError') ? 'TIMEOUT' : String(err && err.message ? err.message : err);
+      renderAll();
+    });
+  }
+
+  var TONES = { python: 't2', rust: 't1', html: 't3', css: 't3', javascript: 't2', typescript: 't1', shell: 't4', c: 't1', 'c++': 't1' };
+  function toneFor(l) { return TONES[String(l).toLowerCase()] || 't4'; }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) { return '—'; }
+    return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2);
+  }
+  function fmtLong(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) { return '—'; }
+    return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
+  function fmtAgo(iso) {
+    var time = new Date(iso).getTime();
+    if (isNaN(time)) { return '—'; }
+    var days = Math.floor((Date.now() - time) / 86400000);
+    if (days <= 0) { return t('ago.today'); }
+    if (days === 1) { return t('ago.yesterday'); }
+    if (days < 30) { return t('ago.days', { n: days }); }
+    var months = Math.floor(days / 30);
+    if (months < 12) { return t('ago.months', { n: months }); }
+    return t('ago.years', { n: Math.floor(months / 12) });
+  }
+
+  function visible() {
+    var q = state.query.trim().toLowerCase();
+    var list = state.repos.filter(function (r) {
+      if (state.lang !== 'all' && (r.language || 'none') !== state.lang) { return false; }
+      if (!q) { return true; }
+      var hay = r.name + ' ' + r.description + ' ' + descFor(r) + ' ' + r.language + ' ' + r.topics.join(' ');
+      return hay.toLowerCase().indexOf(q) !== -1;
+    });
+    var sorters = {
+      updated: function (a, b) { return new Date(b.pushed) - new Date(a.pushed); },
+      created: function (a, b) { return new Date(b.created) - new Date(a.created); },
+      stars: function (a, b) { return b.stars - a.stars || new Date(b.pushed) - new Date(a.pushed); },
+      name: function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); }
+    };
+    return list.sort(sorters[state.sort] || sorters.updated);
+  }
+
+  function renderChips() {
+    var counts = {};
+    state.repos.forEach(function (r) {
+      var key = r.language || 'none';
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+    var html = '<button class="chip" type="button" data-lang="all" aria-pressed="' + (state.lang === 'all') + '">' + t('chip.all') + ' ' + state.repos.length + '</button>';
+    keys.forEach(function (k) {
+      var label = k === 'none' ? t('chip.none') : k;
+      html += '<button class="chip" type="button" data-lang="' + esc(k) + '" aria-pressed="' + (state.lang === k) + '">' + esc(label) + ' ' + counts[k] + '</button>';
+    });
+    html += '<span class="count"></span>';
+    el.chips.innerHTML = html;
+  }
+
+  function rowHTML(r, i) {
+    var id = 'p-' + slug(r.name);
+    var isOpen = !!state.open[r.name];
+    var raw = descFor(r);
+    var desc = raw ? truncate(raw, CONFIG.DESC_LIMIT) : t('row.nodesc');
+    var full = raw || t('row.full');
+    var dl = (lang === 'en' && cyrillic(raw)) ? ' lang="ru"' : '';
+    var topics = r.topics.length ? r.topics.join(' · ') : '—';
+    var home = r.homepage ? '<a class="btn" href="' + esc(r.homepage) + '" target="_blank" rel="noopener noreferrer">' + t('btn.home') + ' ' + icon('i-arrow-ur') + '</a>' : '';
+    return '' +
+      '<li class="row' + (isOpen ? ' open' : '') + '" data-name="' + esc(r.name) + '">' +
+        '<div class="row-head">' +
+          '<span class="c-num">' + pad2(i + 1) + '</span>' +
+          '<span class="c-name"><a class="sweep" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + '</a></span>' +
+          '<span class="c-desc' + (raw ? '' : ' empty') + '"' + dl + '>' + esc(desc) + '</span>' +
+          '<span class="c-lang"><span class="dot ' + toneFor(r.language) + '"></span>' + esc(r.language || t('val.na')) + '</span>' +
+          '<span class="c-star">' + icon('i-star', 'i-fill') + r.stars + '</span>' +
+          '<span class="c-date">' + fmtDate(r.pushed) + '</span>' +
+          '<button class="c-tog" type="button" aria-expanded="' + isOpen + '" aria-controls="' + id + '" aria-label="' + esc(t('aria.details') + r.name) + '">' + icon('i-plus') + '</button>' +
+        '</div>' +
+        '<div class="panel" id="' + id + '"' + (isOpen ? '' : ' aria-hidden="true"') + '>' +
+          '<div class="panel-in">' +
+            '<p class="full"' + dl + '>' + esc(full) + '</p>' +
+            '<dl class="meta">' +
+              '<div><dt>' + t('meta.license') + '</dt><dd>' + esc(r.license || '—') + '</dd></div>' +
+              '<div><dt>' + t('meta.language') + '</dt><dd>' + esc(r.language || t('val.na')) + '</dd></div>' +
+              '<div><dt>' + t('meta.size') + '</dt><dd>' + r.size + ' ' + t('val.kb') + '</dd></div>' +
+              '<div><dt>' + t('meta.created') + '</dt><dd>' + fmtLong(r.created) + '</dd></div>' +
+              '<div><dt>' + t('meta.pushed') + '</dt><dd>' + fmtLong(r.pushed) + ' · ' + fmtAgo(r.pushed) + '</dd></div>' +
+              '<div><dt>' + t('meta.forks') + '</dt><dd>' + r.forks + ' / ' + r.issues + '</dd></div>' +
+              '<div><dt>' + t('meta.topics') + '</dt><dd>' + esc(topics) + '</dd></div>' +
+              '<div><dt>' + t('meta.state') + '</dt><dd>' + (r.archived ? t('val.archived') : t('val.active')) + '</dd></div>' +
+            '</dl>' +
+            '<div class="panel-links">' +
+              '<a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + t('btn.open') + ' ' + icon('i-arrow-ur') + '</a>' +
+              '<button class="btn" type="button" data-clone="' + esc(r.url) + '">' + icon('i-copy') + t('btn.clone') + '</button>' +
+              '<a class="btn" href="' + esc(r.url) + '/issues" target="_blank" rel="noopener noreferrer">Issues ' + r.issues + '</a>' +
+              home +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</li>';
+  }
+
+  function renderSkeleton() {
+    var out = '';
+    for (var i = 0; i < 4; i++) {
+      out += '<li class="skel-row"><span class="skel"></span><span class="skel"></span></li>';
+    }
+    el.idx.innerHTML = out;
+    el.feedback.innerHTML = '';
+    el.chips.innerHTML = '';
+  }
+
+  function errorNotice() {
+    return '<div class="notice">' +
+      '<h3>ERR :: github_api_unreachable</h3>' +
+      '<p>' + esc(t('err.p', { e: state.error || 'network' })) + '</p>' +
+      '<div class="row-actions">' +
+        '<button class="btn" type="button" data-retry="1">' + icon('i-refresh') + t('err.retry') + '</button>' +
+        '<a class="btn" href="https://github.com/' + esc(CONFIG.GITHUB_USER) + '?tab=repositories" target="_blank" rel="noopener noreferrer">' + t('err.open') + ' ' + icon('i-arrow-ur') + '</a>' +
+      '</div></div>';
+  }
+
+  function renderList() {
+    var list = visible();
+    el.feedback.innerHTML = state.source === 'mirror' ? errorNotice() : '';
+    if (!list.length) {
+      el.idx.innerHTML = '';
+      el.feedback.innerHTML +=
+        '<div class="notice"><h3>' + t('empty.title') + '</h3>' +
+        '<p>' + esc(t('empty.p', { q: state.query || state.lang })) + '</p>' +
+        '<div class="row-actions"><button class="btn" type="button" data-reset="1">' + t('empty.reset') + '</button></div></div>';
+      return;
+    }
+    el.idx.innerHTML = list.map(rowHTML).join('');
+    window.requestAnimationFrame(function () {
+      $$('.row.open', el.idx).forEach(function (li) {
+        var panel = $('.panel', li);
+        if (panel) { panel.style.maxHeight = panel.scrollHeight + 'px'; }
+      });
+    });
+  }
+
+  function setStatus(text) { el.status.innerHTML = text; }
+
+  function renderStatus() {
+    var total = state.repos.length;
+    var shown = visible().length;
+    var src = { live: t('st.live'), cache: t('st.cache'), mirror: t('st.mirror'), loading: t('st.loading') }[state.source];
+    var locale = lang === 'ru' ? 'ru-RU' : 'en-GB';
+    var time = state.stamp ? new Date(state.stamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '—';
+    var bits = ['<b>' + esc(src) + '</b>', shown + '/' + total + ' ' + t('st.repos'), t('st.forks'), t('st.sync') + ' ' + time];
+    if (state.latency) { bits.push(state.latency + ' ' + t('st.ms')); }
+    setStatus(bits.join(' · '));
+    var cmd = $('#cmd');
+    if (cmd) {
+      cmd.textContent = 'ls --repos --no-forks --sort=' + state.sort +
+        (state.lang !== 'all' ? ' --lang=' + state.lang.toLowerCase() : '') +
+        (state.query ? ' | grep "' + state.query + '"' : '');
+    }
+    var counter = $('.count', el.chips);
+    if (counter) { counter.textContent = pad2(shown) + ' / ' + pad2(total) + ' ' + t('st.records'); }
+  }
+
+  function renderPerf() {
+    var bits = ['Vanilla HTML · CSS · JS'];
+    if (perfStats.ms) { bits.push(perfStats.ms + ' ' + t('st.ms')); }
+    if (perfStats.kb) { bits.push(perfStats.kb + ' ' + t('val.kb')); }
+    bits.push(t('perf.notrack'));
+    $('#perf').textContent = bits.join(' · ');
+  }
+
+  function renderAll() {
+    renderChips();
+    renderList();
+    renderStatus();
+  }
+
+  function setOpen(li, open) {
+    var panel = $('.panel', li);
+    var btn = $('.c-tog', li);
+    var name = li.getAttribute('data-name');
+    if (!panel || !btn) { return; }
+    li.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      panel.removeAttribute('aria-hidden');
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+      state.open[name] = true;
+    } else {
+      panel.setAttribute('aria-hidden', 'true');
+      panel.style.maxHeight = '0px';
+      delete state.open[name];
+    }
+  }
+
+  el.idx.addEventListener('click', function (ev) {
+    var cloneBtn = ev.target.closest('[data-clone]');
+    if (cloneBtn) {
+      copyText('git clone ' + cloneBtn.getAttribute('data-clone') + '.git', t('toast.clone'));
+      return;
+    }
+    if (ev.target.closest('a')) { return; }
+    var head = ev.target.closest('.row-head');
+    if (!head) { return; }
+    var li = head.closest('.row');
+    setOpen(li, !li.classList.contains('open'));
+  });
+
+  el.feedback.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-retry]')) { load(true); return; }
+    if (ev.target.closest('[data-reset]')) { resetFilters(); }
+  });
+
+  el.q.addEventListener('input', function () {
+    state.query = el.q.value;
+    renderList();
+    renderStatus();
+  });
+  el.sort.addEventListener('change', function () {
+    state.sort = el.sort.value;
+    renderList();
+    renderStatus();
+  });
+  el.chips.addEventListener('click', function (ev) {
+    var chip = ev.target.closest('.chip');
+    if (!chip) { return; }
+    state.lang = chip.getAttribute('data-lang');
+    $$('.chip', el.chips).forEach(function (c) {
+      c.setAttribute('aria-pressed', String(c.getAttribute('data-lang') === state.lang));
+    });
+    renderList();
+    renderStatus();
+  });
+  el.refresh.addEventListener('click', function () {
+    el.refresh.classList.add('spin');
+    window.setTimeout(function () { el.refresh.classList.remove('spin'); }, 700);
+    load(true);
+  });
+  function resetFilters() {
+    state.query = '';
+    state.lang = 'all';
+    state.sort = 'updated';
+    el.q.value = '';
+    el.sort.value = 'updated';
+    renderAll();
+    toast(t('toast.reset'));
+  }
+  el.reset.addEventListener('click', resetFilters);
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      $$('.row.open', el.idx).forEach(function (li) {
+        var panel = $('.panel', li);
+        if (panel) { panel.style.maxHeight = panel.scrollHeight + 'px'; }
+      });
+    }, 120);
+  });
+
+  function buildTicker() {
+    var half = TICKER[lang].map(function (item) { return '<span><b>//</b> ' + esc(item) + '</span>'; }).join('');
+    $('#ticker-track').innerHTML = half + half;
+  }
+
+  function applyLang(next, persist) {
+    lang = next === 'en' ? 'en' : 'ru';
+    var root = document.documentElement;
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    document.title = t('doc.title');
+    var meta = $('meta[name="description"]');
+    if (meta) { meta.setAttribute('content', t('doc.desc')); }
+
+    $$('[data-i18n]').forEach(function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (n) { n.innerHTML = t(n.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-ph]').forEach(function (n) { n.setAttribute('placeholder', t(n.getAttribute('data-i18n-ph'))); });
+    $$('[data-i18n-aria]').forEach(function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
+
+    langBtn.setAttribute('aria-checked', String(lang === 'en'));
+    langBtn.setAttribute('aria-label', t('lang.aria'));
+    syncThemeAria();
+    syncSnowAria();
+    buildTicker();
+    buildClock();
+    renderPerf();
+    paintSnowRead();
+    if (state.source === 'loading') {
+      setStatus(t('st.fetching') + ' api.github.com/users/' + esc(CONFIG.GITHUB_USER) + '/repos …');
+    } else {
+      renderAll();
+      el.sort.value = state.sort;
+    }
+    if (persist) { try { localStorage.setItem('aconite-lang', lang); } catch (e) {} }
+  }
+  function toggleLang() {
+    applyLang(lang === 'ru' ? 'en' : 'ru', true);
+    toast(t('toast.lang'));
+  }
+  langBtn.addEventListener('click', toggleLang);
+
+  var clockFmt = null;
+  function offsetLabel() {
+    var mins = -new Date().getTimezoneOffset();
+    var sign = mins < 0 ? '-' : '+';
+    mins = Math.abs(mins);
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return 'UTC' + sign + h + (m ? ':' + pad2(m) : '');
+  }
+  function tickClock() {
+    var now = new Date();
+    el.clock.textContent = clockFmt ? clockFmt.format(now) : now.toTimeString().slice(0, 8);
+  }
+  function buildClock() {
+    var locale = lang === 'ru' ? 'ru-RU' : 'en-GB';
+    var zone = '', label = '';
+    try {
+      clockFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      zone = clockFmt.resolvedOptions().timeZone || '';
+      var parts = new Intl.DateTimeFormat(locale, { timeZoneName: 'short' }).formatToParts(new Date());
+      parts.forEach(function (p) { if (p.type === 'timeZoneName') { label = p.value; } });
+    } catch (e) { clockFmt = null; }
+    if (!zone) { zone = offsetLabel(); }
+    if (!label) { label = offsetLabel(); }
+    el.zoneName.textContent = zone;
+    el.clockZone.textContent = label;
+    var title = t('clock.title') + zone;
+    el.clock.setAttribute('title', title);
+    el.clockZone.setAttribute('title', title);
+    tickClock();
+  }
+  window.setInterval(tickClock, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { buildClock(); } });
+  $('#year').textContent = String(new Date().getFullYear());
+
+  (function () {
+    var targets = $$('.rv, .rule');
+    function reveal(n) { n.classList.add('in'); }
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(reveal);
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          reveal(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
+    targets.forEach(function (n) { io.observe(n); });
+
+    var pending = targets.slice();
+    var queued = false;
+    function sweep() {
+      pending = pending.filter(function (n) {
+        var r = n.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) {
+          reveal(n);
+          io.unobserve(n);
+          return false;
+        }
+        return true;
+      });
+      if (!pending.length) {
+        window.removeEventListener('scroll', onSweep);
+        window.clearTimeout(sweepTimer);
+      }
+    }
+    function onSweep() {
+      if (queued) { return; }
+      queued = true;
+      window.requestAnimationFrame(function () { queued = false; sweep(); });
+    }
+    var sweepTimer = window.setTimeout(sweep, 1200);
+    window.addEventListener('scroll', onSweep, { passive: true });
+  })();
+
+  (function () {
+    var sections = ['top', 'manifest', 'selected', 'projects', 'contact'];
+    var ticking = false;
+    function onScroll() {
+      if (ticking) { return; }
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - window.innerHeight;
+        var ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+        el.progress.style.transform = 'scaleX(' + ratio + ')';
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (!('IntersectionObserver' in window)) { return; }
+    var navIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) { return; }
+        var id = entry.target.id;
+        $$('.rail a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-rail') === id); });
+        $$('.nav a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-nav') === id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) { navIo.observe(node); }
+    });
+  })();
+
+  var lastFocus = null;
+  var modalTimer = 0;
+  function openModal() {
+    window.clearTimeout(modalTimer);
+    lastFocus = document.activeElement;
+    el.modal.hidden = false;
+    window.requestAnimationFrame(function () { el.modal.classList.add('open'); });
+    $('#modal-close').focus();
+  }
+  function closeModal() {
+    el.modal.classList.remove('open');
+    modalTimer = window.setTimeout(function () { el.modal.hidden = true; }, reduceMotion ? 0 : 260);
+    if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+  }
+  $('#help-btn').addEventListener('click', openModal);
+  $('#modal-close').addEventListener('click', closeModal);
+  el.modal.addEventListener('click', function (ev) { if (ev.target === el.modal) { closeModal(); } });
+  el.modal.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Tab') { return; }
+    var focusables = $$('button, a[href], input, select', el.modal);
+    if (!focusables.length) { return; }
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  });
+
+  var snowBtn = $('#snow-btn');
+  var snowCanvas = $('#snow');
+  var snowCtx = snowCanvas && snowCanvas.getContext ? snowCanvas.getContext('2d') : null;
+  var snowOn = !document.documentElement.classList.contains('no-snow');
+  var flakes = [], sw = 0, sh = 0, sraf = 0, slast = 0, stime = 0, swind = 0, sacc = 0, sdepth = .8, sTick = 0;
+  var snowColor = '#e5e5e5';
+  var lastW = 0, lastH = 0, snowResizeTimer = 0;
+
+  function updateSnowTone() {
+    if (!snowCtx) { return; }
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim();
+      if (v) { snowColor = v; }
+    } catch (e) {}
+  }
+  function syncSnowAria() {
+    snowBtn.setAttribute('aria-pressed', String(snowOn));
+    snowBtn.setAttribute('aria-label', t(snowOn ? 'snow.aria.off' : 'snow.aria.on'));
+  }
+  function makeFlake(anywhere) {
+    var d = Math.random();
+    return {
+      x: Math.random() * sw,
+      y: anywhere ? Math.random() * sh : -12,
+      r: .7 + d * 2.3,
+      vy: 14 + d * 46,
+      sway: 8 + Math.random() * 26,
+      phase: Math.random() * 6.2832,
+      freq: .25 + Math.random() * .6,
+      a: .22 + d * .6,
+      rot: Math.random() * 3.1416,
+      vr: (Math.random() - .5) * .5,
+      crystal: d > .8 && Math.random() < .45
+    };
+  }
+  function seedFlakes() {
+    var target = Math.round(Math.min(160, Math.max(40, (sw * sh) / 13000)));
+    flakes = [];
+    for (var i = 0; i < target; i++) { flakes.push(makeFlake(true)); }
+  }
+  function sizeSnow(reseed) {
+    if (!snowCtx) { return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sw = window.innerWidth;
+    sh = window.innerHeight;
+    snowCanvas.width = Math.round(sw * dpr);
+    snowCanvas.height = Math.round(sh * dpr);
+    snowCanvas.style.width = sw + 'px';
+    snowCanvas.style.height = sh + 'px';
+    snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (reseed) { seedFlakes(); }
+    lastW = sw;
+    lastH = sh;
+  }
+  function drawCrystal(f) {
+    var r = f.r * 2.6;
+    snowCtx.save();
+    snowCtx.translate(f.x, f.y);
+    snowCtx.rotate(f.rot);
+    snowCtx.lineWidth = Math.max(.6, f.r * .32);
+    snowCtx.beginPath();
+    for (var k = 0; k < 6; k++) {
+      var a = k * Math.PI / 3;
+      var cx = Math.cos(a), sy = Math.sin(a);
+      snowCtx.moveTo(0, 0);
+      snowCtx.lineTo(cx * r, sy * r);
+      var bx = cx * r * .55, by = sy * r * .55;
+      snowCtx.moveTo(bx, by);
+      snowCtx.lineTo(bx + Math.cos(a + 1.0472) * r * .3, by + Math.sin(a + 1.0472) * r * .3);
+      snowCtx.moveTo(bx, by);
+      snowCtx.lineTo(bx + Math.cos(a - 1.0472) * r * .3, by + Math.sin(a - 1.0472) * r * .3);
+    }
+    snowCtx.stroke();
+    snowCtx.restore();
+  }
+  function paintSnowRead() {
+    var read = $('#snow-read');
+    if (read) {
+      read.textContent = t('snow.read', { d: Math.round(sdepth * 18), n: flakes.length, w: (Math.abs(swind) / 40).toFixed(1) });
+    }
+    var field = $('#snowfield');
+    if (field) { field.style.setProperty('--depth', sdepth.toFixed(3)); }
+  }
+  function snowFrame(now) {
+    if (!slast) { slast = now; }
+    var dt = Math.min(.05, (now - slast) / 1000);
+    slast = now;
+    stime += dt;
+    sacc += dt;
+    swind = Math.sin(stime * .13) * 16 + Math.sin(stime * .047) * 9;
+    snowCtx.clearRect(0, 0, sw, sh);
+    snowCtx.fillStyle = snowColor;
+    snowCtx.strokeStyle = snowColor;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy * dt;
+      f.x += (swind * (.25 + f.r / 3) + Math.sin(stime * f.freq + f.phase) * f.sway) * dt;
+      f.rot += f.vr * dt;
+      if (f.y > sh + 12) { flakes[i] = makeFlake(false); continue; }
+      if (f.x < -16) { f.x = sw + 12; } else if (f.x > sw + 16) { f.x = -12; }
+      snowCtx.globalAlpha = f.a;
+      if (f.crystal) {
+        drawCrystal(f);
+      } else {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, 6.2832);
+        snowCtx.fill();
+      }
+    }
+    snowCtx.globalAlpha = 1;
+    sdepth = Math.min(1, .8 + (sacc / 100) * .2);
+    if (now - sTick > 1000) { sTick = now; paintSnowRead(); }
+    sraf = window.requestAnimationFrame(snowFrame);
+  }
+  function startSnow() {
+    if (!snowCtx || sraf) { return; }
+    slast = 0;
+    sraf = window.requestAnimationFrame(snowFrame);
+  }
+  function stopSnow() {
+    if (sraf) { window.cancelAnimationFrame(sraf); sraf = 0; }
+  }
+  function setSnow(on, persist) {
+    snowOn = !!on;
+    document.documentElement.classList.toggle('no-snow', !snowOn);
+    syncSnowAria();
+    if (snowOn) {
+      updateSnowTone();
+      startSnow();
+      paintSnowRead();
+    } else {
+      stopSnow();
+      if (snowCtx) { snowCtx.clearRect(0, 0, sw, sh); }
+    }
+    if (persist) { try { localStorage.setItem('aconite-snow', snowOn ? '1' : '0'); } catch (e) {} }
+  }
+  function initSnow() {
+    if (!snowCtx) { snowCanvas.style.display = 'none'; }
+    else { sizeSnow(true); }
+    setSnow(snowOn, false);
+    snowBtn.addEventListener('click', function () {
+      setSnow(!snowOn, true);
+      toast(t(snowOn ? 'snow.toast.on' : 'snow.toast.off'));
+    });
+    window.addEventListener('resize', function () {
+      window.clearTimeout(snowResizeTimer);
+      snowResizeTimer = window.setTimeout(function () {
+        if (!snowCtx) { return; }
+        var reseed = window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 140;
+        sizeSnow(reseed);
+        paintSnowRead();
+      }, 180);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stopSnow(); }
+      else if (snowOn) { startSnow(); }
+    });
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var tag = (ev.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
+    if (ev.key === 'Escape') {
+      if (!el.modal.hidden) { closeModal(); return; }
+      if (state.query) { state.query = ''; el.q.value = ''; renderList(); renderStatus(); }
+      if (typing) { ev.target.blur(); }
+      return;
+    }
+    if (typing || ev.metaKey || ev.ctrlKey || ev.altKey) { return; }
+    if (ev.key === '?') { ev.preventDefault(); if (el.modal.hidden) { openModal(); } else { closeModal(); } return; }
+    if (ev.key === '/') {
+      ev.preventDefault();
+      document.getElementById('projects').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      el.q.focus({ preventScroll: true });
+      return;
+    }
+    var k = ev.key.toLowerCase();
+    if (k === 't') { toggleTheme(); }
+    else if (k === 'l') { toggleLang(); }
+    else if (k === 's') { snowBtn.click(); }
+    else if (k === 'g') { window.open('https://github.com/' + CONFIG.GITHUB_USER, '_blank', 'noopener'); }
+    else if (k === 'r') { el.refresh.click(); }
+  });
+
+  (function () {
+    if (reduceMotion || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) {
+      el.cursor.style.display = 'none';
+      return;
+    }
+    document.documentElement.classList.add('cursor-on');
+    var tx = -100, ty = -100, cx = -100, cy = -100, raf = 0;
+    function loop() {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      el.cursor.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) translate(-50%, -50%)';
+      raf = window.requestAnimationFrame(loop);
+    }
+    raf = window.requestAnimationFrame(loop);
+    document.addEventListener('pointermove', function (ev) {
+      tx = ev.clientX; ty = ev.clientY;
+      el.cursor.classList.remove('hide');
+      el.cursor.classList.toggle('big', !!ev.target.closest('a, button, .row-head, select, input, .chip'));
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { el.cursor.classList.add('hide'); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { window.cancelAnimationFrame(raf); raf = 0; }
+      else if (!raf) { raf = window.requestAnimationFrame(loop); }
+    });
+  })();
+
+  window.addEventListener('load', function () {
+    window.setTimeout(function () {
+      try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (!nav) { return; }
+        perfStats.ms = Math.round(nav.loadEventEnd || nav.duration);
+        perfStats.kb = nav.transferSize ? Math.round(nav.transferSize / 1024) : 0;
+        renderPerf();
+      } catch (e) {}
+    }, 0);
+  });
+
+  applyTheme(currentTheme(), false);
+  applyLang(lang, false);
+  initSnow();
+  load(false);
+})();
+</script>
+</body>
+</html>
